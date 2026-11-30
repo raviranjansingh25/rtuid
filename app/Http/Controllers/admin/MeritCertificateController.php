@@ -123,7 +123,8 @@ class MeritCertificateController extends Controller
             'page_title' => 'Certificate Details',
             'recipient_type' => $type,
             'people' => $people,
-            'default_template' => $type === 'referee' ? 2 : 1,
+            // Referee → white Template 1 (place/from); Coach → cream Template 2 (date on)
+            'default_template' => $type === 'referee' ? 1 : 2,
         ]);
     }
 
@@ -133,6 +134,7 @@ class MeritCertificateController extends Controller
             'recipient_type' => 'required|in:coach,referee',
             'template' => 'required|in:1,2',
             'course_title' => 'required|string|max:255',
+            'course_subtitle' => 'nullable|string|max:255',
             'place' => 'nullable|string|max:255',
             'date_from' => 'nullable|string|max:255',
             'date_on' => 'nullable|string|max:255',
@@ -165,6 +167,7 @@ class MeritCertificateController extends Controller
                 'recipient_type' => $type,
                 'template' => $template,
                 'course_title' => $request->course_title,
+                'course_subtitle' => $request->course_subtitle,
                 'place' => $request->place,
                 'date_from' => $request->date_from,
                 'date_on' => $request->date_on,

@@ -610,34 +610,33 @@ $settingdata = App\Models\Setting::first();
             e.preventDefault();
 
             var options = {
-                "key": "PSwqlU4fIY8kXxUl95XMYFLA",
+                "key": "{{ config('services.razorpay.key') }}",
                 "amount": "59000",
                 "currency": "INR",
                 "name": "RTUID",
-                "description": "Test Transaction",
+                "description": "ID Card",
                 "handler": function (response){
-                    // alert("Payment Successful! ID: " + response.razorpay_payment_id);
-                    
-                    fetch('/payment/success', {
+                    fetch("{{ route('payment') }}", {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
+                            'Accept': 'application/json',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
                         body: JSON.stringify({
                             payment_id: response.razorpay_payment_id
                         })
-                    }).then(res => res.json())
-                      .then(data => {
+                    }).then(function (res) {
+                        return res.json();
+                    }).then(function (data) {
                         if (data.status === 1) {
                             Swal.fire({
                                 title: 'Payment Successful!',
                                 text: data.message,
                                 icon: 'success',
                                 confirmButtonText: 'OK'
-                            }).then(() => {
-                                // Optional: redirect after confirmation
-                                window.location.href = '/dashboard'; // Change to your desired route
+                            }).then(function () {
+                                window.location.href = "{{ route('user_dashboard') }}";
                             });
                         } else {
                             Swal.fire({
@@ -646,9 +645,7 @@ $settingdata = App\Models\Setting::first();
                                 icon: 'error'
                             });
                         }
-                    })
-                    .catch(err => {
-                        console.error("Payment save error:", err);
+                    }).catch(function () {
                         Swal.fire({
                             title: 'Network Error',
                             text: 'Failed to save payment. Please try again.',
@@ -657,9 +654,9 @@ $settingdata = App\Models\Setting::first();
                     });
                 },
                 "prefill": {
-                    "name": "John Doe",
-                    "email": "john@example.com",
-                    "contact": "9999999999"
+                    "name": "{{ optional(Auth::guard('web')->user())->name }}",
+                    "email": "{{ optional(Auth::guard('web')->user())->email }}",
+                    "contact": "{{ optional(Auth::guard('web')->user())->contact_number }}"
                 },
                 "theme": {
                     "color": "#3399cc"
@@ -667,6 +664,14 @@ $settingdata = App\Models\Setting::first();
             };
 
             var rzp = new Razorpay(options);
+            rzp.on('payment.failed', function (resp) {
+                var message = (resp.error && resp.error.description) ? resp.error.description : 'Payment failed.';
+                Swal.fire({
+                    title: 'Payment Failed',
+                    text: message,
+                    icon: 'error'
+                });
+            });
             rzp.open();
         });
     });

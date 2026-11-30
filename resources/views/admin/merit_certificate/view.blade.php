@@ -21,7 +21,10 @@
                 <div class="card-body">
                     <p class="mb-1"><strong>Type:</strong> {{ ucfirst($batch->recipient_type) }}</p>
                     <p class="mb-1"><strong>Template:</strong> {{ $batch->template }}</p>
-                    <p class="mb-1"><strong>Course:</strong> {{ $batch->course_title }}</p>
+                    <p class="mb-1"><strong>Title:</strong> {{ $batch->course_title }}</p>
+                    @if($batch->course_subtitle)
+                    <p class="mb-1"><strong>Subtitle:</strong> {{ $batch->course_subtitle }}</p>
+                    @endif
                     @if($batch->place)<p class="mb-1"><strong>Place:</strong> {{ $batch->place }}</p>@endif
                     @if($batch->date_from)<p class="mb-1"><strong>From:</strong> {{ $batch->date_from }}</p>@endif
                     @if($batch->date_on)<p class="mb-1"><strong>On:</strong> {{ $batch->date_on }}</p>@endif

@@ -1,5 +1,7 @@
 @php
     $settingdata = App\Models\Setting::first();
+    $headerLogo = $settingdata->header_logo ?? '';
+    $headerLogoExists = $headerLogo !== '' && file_exists(base_path($headerLogo));
 @endphp
 <!DOCTYPE html>
 <html class="no-js" lang="">
@@ -26,6 +28,17 @@
 </head>
 
 <style>
+    .fxt-template-layout34.fxt-template-animation,
+    .fxt-template-layout34.fxt-template-animation .fxt-opacity,
+    .fxt-template-layout34.fxt-template-animation .fxt-transformY-50,
+    .fxt-template-layout34.fxt-template-animation .fxt-transformX-L-50,
+    .fxt-template-layout34.fxt-template-animation .fxt-transformX-R-50 {
+        opacity: 1;
+        transform: none;
+    }
+    #preloader {
+        display: none !important;
+    }
      .error{
     color: red;
  }
@@ -61,7 +74,7 @@
             <div class='line3'></div>
         </div>
     </div>
-    <section class="fxt-template-animation fxt-template-layout34" data-bg-image="img/elements/bg1.png">
+    <section class="fxt-template-animation fxt-template-layout34 loaded" data-bg-image="{{ url('public/frontend/img/elements/bg1.png') }}">
         <div class="fxt-shape">
             <div class="fxt-transformX-L-50 fxt-transition-delay-1">
                 <img src="{{url('public/frontend/')}}/img/elements/shape1.png" alt="Shape">
@@ -77,7 +90,7 @@
                             </div>
                         </div>
                         <div class="fxt-transformX-L-50 fxt-transition-delay-3 ">
-                            <a href="{{url('/')}}" class="fxt-logo"><img src="{{url($settingdata->header_logo)}}" alt="Logo" height="200px" width="200px"></a>
+                            <a href="{{url('/')}}" class="fxt-logo">@if($headerLogoExists)<img src="{{url($headerLogo)}}" alt="Logo" height="200px" width="200px">@endif</a>
                         </div>
                         <div class="fxt-transformX-L-50 fxt-transition-delay-5">
                             <div class="fxt-middle-content">
@@ -109,10 +122,10 @@
                             <form method="POST" autocomplete="" id="form-login" >
                                  @csrf
                                 <div class="form-group">
-                                    <input type="text" id="email" class="form-control" name="email" placeholder="Enter Email Address" >
+                                    <input type="text" id="email" class="form-control" name="email" placeholder="Enter Email Address" autocomplete="username">
                                 </div>
                                  <div class="form-group">
-                                    <input id="password" type="password" class="form-control" name="password" placeholder="********">
+                                    <input id="password" type="password" class="form-control" name="password" placeholder="********" autocomplete="current-password">
                                    
                                 </div>
                                 <div class="form-group">

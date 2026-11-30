@@ -13,6 +13,7 @@ class MeritCertificateBatch extends Model
         'recipient_type',
         'template',
         'course_title',
+        'course_subtitle',
         'place',
         'date_from',
         'date_on',

@@ -35,13 +35,17 @@
                             <div class="col-md-4 mb-3">
                                 <label>Template</label>
                                 <select name="template" id="template" class="form-control" required>
-                                    <option value="1" {{ (int)$default_template === 1 ? 'selected' : '' }}>Template 1 (Place + From date)</option>
-                                    <option value="2" {{ (int)$default_template === 2 ? 'selected' : '' }}>Template 2 (Rules date)</option>
+                                    <option value="1" {{ (int)$default_template === 1 ? 'selected' : '' }}>Template 1 — Referee (Place + From)</option>
+                                    <option value="2" {{ (int)$default_template === 2 ? 'selected' : '' }}>Template 2 — Coach (Date on)</option>
                                 </select>
                             </div>
-                            <div class="col-md-8 mb-3">
-                                <label>Successfully Completed the</label>
-                                <input type="text" name="course_title" class="form-control" value="{{ old('course_title') }}" placeholder="e.g. Coach Certification Course / Referee Seminar" required>
+                            <div class="col-md-6 mb-3">
+                                <label>Title <small class="text-muted">(bada)</small></label>
+                                <input type="text" name="course_title" class="form-control" value="{{ old('course_title') }}" placeholder="e.g. 2ND STATE REFEREE FRESHER" maxlength="255" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Subtitle <small class="text-muted">(chhota)</small></label>
+                                <input type="text" name="course_subtitle" class="form-control" value="{{ old('course_subtitle') }}" placeholder="e.g. &amp; REFRESHER COURSE - 2026 (KYORUGI)" maxlength="255">
                             </div>
                             <div class="col-md-4 mb-3 tpl-1">
                                 <label>Place (at ...)</label>
