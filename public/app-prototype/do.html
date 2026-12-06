@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RTUID — DO (District Officer) Mobile Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0b1f45; --navy2:#132b5c; --blue:#1e56b0;
+  --red:#c62828; --red2:#e53935;
+  --gold:#e6a23c; --gold2:#f5c76a;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --ok:#059669; --warn:#d97706; --bg:#f1f5f9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Outfit,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 0% -10%,#f8c9a0 0%,transparent 50%),
+    radial-gradient(800px 400px at 100% 0%,#9eb6e8 0%,transparent 48%),
+    linear-gradient(160deg,#0b1f45 0%,#1a3568 40%,#dce6f5 40.1%,#eef2f8 100%);
+}
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr) 390px;min-height:100vh}
+.side{
+  background:linear-gradient(185deg,#070f22,#0b1f45 55%,#163a7a);
+  color:#fff;padding:16px 10px 24px;overflow-y:auto;
+}
+.side::-webkit-scrollbar{width:4px}
+.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
+.logo-row{display:flex;gap:10px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:12px}
+.logo-mark{
+  width:44px;height:44px;border-radius:50%;border:2px solid var(--gold2);flex-shrink:0;
+  background:radial-gradient(circle at 32% 28%,#ffd28a,#e67e22 36%,#c62828 58%,#0b1f45 82%);
+}
+.brand{font-family:"Bebas Neue",sans-serif;font-size:26px;letter-spacing:.06em;line-height:1}
+.brand small{display:block;font-family:Outfit,sans-serif;font-size:10px;opacity:.55;letter-spacing:.02em;margin-top:2px;font-weight:500}
+.g{font-size:10px;text-transform:uppercase;letter-spacing:.12em;opacity:.4;padding:12px 10px 6px}
+.nav{
+  width:100%;border:0;background:0;color:#c9d7f0;text-align:left;padding:8px 10px;border-radius:10px;
+  font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;margin-bottom:2px;display:flex;gap:8px;align-items:center;
+}
+.nav:hover{background:rgba(255,255,255,.07)}
+.nav.on{background:linear-gradient(90deg,#c62828,#e6a23c);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(198,40,40,.35)}
+.nav .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:9px;font-weight:800;flex-shrink:0}
+.nav.on .n{background:rgba(0,0,0,.2)}
+.back-link{display:block;margin:8px 10px 0;font-size:11px;color:#94a3b8;text-decoration:none}
+.back-link:hover{color:#fff}
+
+.main{padding:26px 28px;overflow-y:auto}
+.kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(198,40,40,.2)}
+.main h1{font-family:"Bebas Neue",sans-serif;font-size:40px;letter-spacing:.04em;color:#0b1f45;line-height:1}
+.lead{color:#475569;margin:8px 0 14px;max-width:560px;line-height:1.55;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--navy)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 10px 30px rgba(11,31,69,.05)}
+.panel h3{font-size:14px;margin-bottom:8px}
+.panel ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.7}
+.tip{background:linear-gradient(90deg,#fff1f0,#fff);border:1px solid #f5c2c0;border-radius:12px;padding:12px 14px;font-size:12px;color:#7f1d1d;line-height:1.5}
+
+.preview{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:24px 10px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05));
+  border-left:1px solid rgba(255,255,255,.4);position:sticky;top:0;height:100vh;overflow:auto;
+}
+.phone{
+  width:340px;height:700px;border-radius:42px;padding:12px;position:relative;z-index:1;
+  background:linear-gradient(160deg,#1c2333,#070b14 55%,#1c2333);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 70px rgba(7,15,34,.45);
+}
+.notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:108px;height:24px;background:#070b14;border-radius:0 0 16px 16px;z-index:5}
+.screen{height:100%;border-radius:32px;overflow:hidden;background:#0b1220;position:relative;display:flex;flex-direction:column}
+#app{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.plabel{font-size:12px;font-weight:700;color:#334155;letter-spacing:.04em;text-transform:uppercase}
+.toast{
+  position:absolute;left:14px;right:14px;bottom:78px;z-index:40;
+  background:rgba(15,23,42,.94);color:#fff;padding:12px 14px;border-radius:14px;
+  font-size:13px;font-weight:600;transform:translateY(120%);opacity:0;transition:.28s ease;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+.sb{height:38px;padding:14px 16px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--ink);flex-shrink:0}
+.sb.light{color:#fff}
+.sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sc::-webkit-scrollbar{width:0}
+.pad{padding:0 14px 18px}
+.bnav{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:1px;padding:8px 2px 16px;
+  background:rgba(255,255,255,.96);border-top:1px solid var(--line);flex-shrink:0;
+}
+.bnav button{
+  border:0;background:0;font:inherit;font-size:9px;font-weight:600;color:var(--muted);cursor:pointer;padding:3px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.bnav button .ic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;background:#f1f5f9}
+.bnav button.on{color:var(--navy)}
+.bnav button.on .ic{background:linear-gradient(135deg,#c62828,#e6a23c);color:#fff}
+
+.hero{
+  margin:0 -14px 14px;padding:18px 16px 20px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(198,40,40,.92),rgba(11,31,69,.95));
+}
+.hero::after{content:"";position:absolute;right:-30px;top:-20px;width:160px;height:160px;border-radius:50%;border:18px solid rgba(245,199,106,.18)}
+.hero .eye{font-size:11px;font-weight:800;letter-spacing:.14em;opacity:.8;text-transform:uppercase}
+.hero h2{font-family:"Bebas Neue",sans-serif;font-size:32px;letter-spacing:.04em;line-height:1;margin:4px 0 6px;position:relative;z-index:1}
+.hero p{font-size:12px;opacity:.85;position:relative;z-index:1}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px}
+.hdr h2{font-family:"Bebas Neue",sans-serif;font-size:26px;letter-spacing:.04em;line-height:1}
+.back{
+  width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;cursor:pointer;font-weight:800;color:var(--navy);flex-shrink:0;
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.stat b{display:block;font-family:Rajdhani,sans-serif;font-size:20px;font-weight:700;color:var(--navy);line-height:1}
+.stat span{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+.card.static{cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:center}
+.btn-p{background:linear-gradient(135deg,#0b1f45,#1e56b0);color:#fff}
+.btn-r{background:linear-gradient(135deg,#c62828,#e53935);color:#fff}
+.btn-g{background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204}
+.btn-o{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn-sm{width:auto;padding:8px 12px;font-size:12px;display:inline-block}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:13px;background:#fff;
+}
+.fchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}
+.fchip{flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer}
+.fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 36px;font:inherit;font-size:13px}
+.search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.li{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px;margin-bottom:9px;cursor:pointer}
+.li .av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0;background:linear-gradient(145deg,#0b1f45,#1e56b0)}
+.li .av.g{background:linear-gradient(145deg,#c9851f,#f5c76a);color:#1a1204}
+.li .av.r{background:linear-gradient(145deg,#c62828,#e53935)}
+.li .m{flex:1;min-width:0}
+.li .m b{display:block;font-size:13.5px}
+.li .m small{color:var(--muted);font-size:11px}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+.b-ok{background:#d1fae5;color:var(--ok)}
+.b-warn{background:#ffedd5;color:var(--warn)}
+.b-info{background:#dbeafe;color:var(--blue)}
+.b-mute{background:#f1f5f9;color:var(--muted)}
+.b-danger{background:#fee2e2;color:var(--red)}
+.chev{color:#94a3b8;font-size:18px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer}
+.tile .t{width:40px;height:40px;border-radius:12px;margin:0 auto 8px;display:grid;place-items:center;color:#fff;font-weight:800}
+.tile b{display:block;font-size:12.5px}
+.tile small{color:var(--muted);font-size:10px}
+.splash{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
+  background:linear-gradient(160deg,#070f22 0%,#0b1f45 45%,#c62828 120%);cursor:pointer;position:relative;overflow:hidden;
+}
+.splash .ring{
+  width:92px;height:92px;border-radius:50%;border:3px solid var(--gold2);margin-bottom:16px;
+  background:radial-gradient(circle at 35% 30%,#ffd28a,#e67e22 38%,#c62828 58%,#0b1f45 82%);
+}
+.splash h1{font-family:"Bebas Neue",sans-serif;font-size:48px;letter-spacing:.08em}
+.splash p{opacity:.75;font-size:13px;margin-top:4px}
+.splash .go{margin-top:28px;font-size:12px;font-weight:700;letter-spacing:.16em;opacity:.7}
+.section{font-size:11px;font-weight:800;color:#64748b;letter-spacing:.1em;margin:12px 0 8px;text-transform:uppercase}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.toggle .sw{width:42px;height:24px;border-radius:999px;background:#cbd5e1;position:relative}
+.toggle .sw.on{background:var(--ok)}
+.toggle .sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.toggle .sw.on::after{left:21px}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.check input{width:18px;height:18px}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px;
+  box-shadow:0 -12px 40px rgba(0,0,0,.2);z-index:30;max-height:70%;overflow-y:auto;
+}
+.sheet .handle{width:42px;height:4px;border-radius:4px;background:#cbd5e1;margin:0 auto 12px}
+.uploader{border:1.5px dashed #cbd5e1;border-radius:14px;padding:18px;text-align:center;background:#f8fafc;margin-bottom:10px;cursor:pointer}
+.uploader b{display:block;font-size:13px;margin-top:4px}
+.uploader small{color:var(--muted);font-size:11px}
+.idbox{background:linear-gradient(165deg,#fff,#eef2ff);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.idbox .ph{width:78px;height:94px;margin:10px auto;border-radius:12px;background:linear-gradient(180deg,#94a3b8,#64748b)}
+.bracket{background:linear-gradient(180deg,#0b1f45,#1e56b0);color:#fff;border-radius:16px;padding:16px;min-height:160px;text-align:center;margin-bottom:10px}
+.bracket h3{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.06em}
+@media(max-width:980px){.shell{grid-template-columns:240px 1fr}.preview{display:none}}
+
+/* Real-app preview mode: ?app=1 or mobile.html */
+body.app-mode{
+  background:#070b14;
+  display:flex;align-items:center;justify-content:center;min-height:100vh;padding:12px;
+}
+body.app-mode .shell{display:block;width:100%;max-width:390px;min-height:auto}
+body.app-mode .side, body.app-mode .main{display:none !important}
+body.app-mode .preview{
+  display:flex !important;position:static;height:auto;padding:0;border:0;background:0;
+  width:100%;
+}
+body.app-mode .phone{
+  width:100%;max-width:390px;height:min(844px, calc(100vh - 24px));
+  border-radius:36px;padding:10px;
+}
+body.app-mode .plabel{display:none}
+body.app-mode .notch{top:14px}
+@media(max-width:430px){
+  body.app-mode{padding:0}
+  body.app-mode .phone{height:100vh;max-width:none;border-radius:0;padding:0;box-shadow:none;background:#0b1220}
+  body.app-mode .screen{border-radius:0}
+  body.app-mode .notch{display:none}
+}
+</style>
+</head>
+<body>
+<script>if(new URLSearchParams(location.search).has('app')||/mobile\.html$/.test(location.pathname))document.documentElement.classList.add('app-pending');</script>
+<div class="shell">
+  <aside class="side">
+    <div class="logo-row">
+      <div class="logo-mark"></div>
+      <div><div class="brand">RTUID DO<small>District Officer · Full web parity</small></div></div>
+    </div>
+    <a class="back-link" href="index.html">← All roles prototype</a>
+
+    <div class="g">Auth</div>
+    <button class="nav" data-s="splash"><span class="n">01</span>Splash</button>
+    <button class="nav" data-s="login"><span class="n">02</span>Login</button>
+
+    <div class="g">Home & Account</div>
+    <button class="nav" data-s="dash"><span class="n">03</span>Dashboard</button>
+    <button class="nav" data-s="more"><span class="n">04</span>More / Menu</button>
+    <button class="nav" data-s="profile"><span class="n">05</span>Update Profile</button>
+    <button class="nav" data-s="password"><span class="n">06</span>Change Password</button>
+    <button class="nav" data-s="idcard"><span class="n">07</span>DO ID Card</button>
+
+    <div class="g">Athletes</div>
+    <button class="nav" data-s="athletes"><span class="n">08</span>Athletes List</button>
+    <button class="nav" data-s="athlete-add"><span class="n">09</span>Add Athlete</button>
+    <button class="nav" data-s="athlete-detail"><span class="n">10</span>Athlete Detail</button>
+    <button class="nav" data-s="athlete-verify"><span class="n">11</span>Verify Queue</button>
+
+    <div class="g">Weight & Apply</div>
+    <button class="nav" data-s="weight"><span class="n">12</span>Weight Fill List</button>
+    <button class="nav" data-s="weight-modal"><span class="n">13</span>Fill Weight</button>
+    <button class="nav" data-s="apply-modal"><span class="n">14</span>Apply Tournament</button>
+
+    <div class="g">Tournaments</div>
+    <button class="nav" data-s="create-list"><span class="n">15</span>Create Tournament</button>
+    <button class="nav" data-s="create-add"><span class="n">16</span>Add Tournament</button>
+    <button class="nav" data-s="create-edit"><span class="n">17</span>Edit Flags</button>
+    <button class="nav" data-s="apply-state"><span class="n">18</span>Apply Tournament</button>
+    <button class="nav" data-s="apply-district"><span class="n">19</span>Applied District</button>
+    <button class="nav" data-s="applicants"><span class="n">20</span>Applicants</button>
+    <button class="nav" data-s="app-edit"><span class="n">21</span>Edit Application</button>
+    <button class="nav" data-s="reg-form"><span class="n">22</span>Reg Form</button>
+    <button class="nav" data-s="player-card"><span class="n">23</span>Player Card</button>
+
+    <div class="g">Coach / Referee</div>
+    <button class="nav" data-s="coaches"><span class="n">24</span>Coaches</button>
+    <button class="nav" data-s="coach-detail"><span class="n">25</span>Coach Detail</button>
+    <button class="nav" data-s="referees"><span class="n">26</span>Referees</button>
+    <button class="nav" data-s="ref-detail"><span class="n">27</span>Referee Detail</button>
+
+    <div class="g">Draw Sheet</div>
+    <button class="nav" data-s="draw"><span class="n">28</span>Draw Tournaments</button>
+    <button class="nav" data-s="draw-cats"><span class="n">29</span>Categories</button>
+    <button class="nav" data-s="draw-view"><span class="n">30</span>Bracket View</button>
+
+    <div class="g">Best Test Cert</div>
+    <button class="nav" data-s="bt-select"><span class="n">31</span>Select Athletes</button>
+    <button class="nav" data-s="bt-apply"><span class="n">32</span>Exam + Belt</button>
+    <button class="nav" data-s="bt-list"><span class="n">33</span>Applications</button>
+    <button class="nav" data-s="bt-view"><span class="n">34</span>Batch Detail</button>
+    <button class="nav" data-s="bt-certs"><span class="n">35</span>Certificates</button>
+  </aside>
+
+  <main class="main">
+    <div class="kicker"><i></i> DO / Sub Admin · Web parity screens</div>
+    <h1 id="t">Splash</h1>
+    <p class="lead" id="d">District Officer app — web pe jo bhi kaam hai uska mobile screen.</p>
+    <div class="meta">
+      <span><b>Role</b> District Officer</span>
+      <span><b>35</b> screens</span>
+      <span><b>Web modules</b> mirrored</span>
+    </div>
+    <div class="panel">
+      <h3 id="h">Is screen par try karo</h3>
+      <ul id="p"></ul>
+    </div>
+    <div class="tip">Left menu = web sidebar modules. Phone ke andar taps kaam karte hain — Verify, Weight, Apply, Final Submit, Draw, Best Test certificates.</div>
+  </main>
+
+  <aside class="preview">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div id="app"></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <div class="plabel" id="lab">01 · Splash</div>
+  </aside>
+</div>
+
+<script>
+const INFO = {
+  splash:{t:"Splash",d:"DO app brand open.",h:"Try",p:["Tap → Login"],lab:"01 · Splash"},
+  login:{t:"DO Login",d:"Subadmin email/password login (web /subadmin).",h:"Try",p:["Login → Dashboard"],lab:"02 · Login"},
+  dash:{t:"Dashboard",d:"District banner + KPI cards — Athletes, Events.",h:"Try",p:["Tiles open modules","More menu"],lab:"03 · Dashboard"},
+  more:{t:"More / Menu",d:"Sidebar modules + account shortcuts.",h:"Try",p:["Har module pe jump"],lab:"04 · More"},
+  profile:{t:"Update Profile",d:"Name, email, phone, photo.",h:"Try",p:["Save profile"],lab:"05 · Profile"},
+  password:{t:"Change Password",d:"Current + new + confirm (6–12).",h:"Try",p:["Update password"],lab:"06 · Password"},
+  idcard:{t:"DO ID Card",d:"Front/back district officer card + PDF.",h:"Try",p:["Download PDF"],lab:"07 · ID Card"},
+  athletes:{t:"Athletes List",d:"Filters, export, verify, view — web /user.",h:"Try",p:["Filter chips","Row → detail","+ Add"],lab:"08 · Athletes"},
+  "athlete-add":{t:"Add Athlete",d:"Full registration + document uploads.",h:"Try",p:["Save → pending"],lab:"09 · Add Athlete"},
+  "athlete-detail":{t:"Athlete Detail",d:"Profile, docs, status Pending/Approved/Reject.",h:"Try",p:["Change status","Verify"],lab:"10 · Detail"},
+  "athlete-verify":{t:"Verify Queue",d:"1st-stage subadmin verification.",h:"Try",p:["Verify / Reject"],lab:"11 · Verify"},
+  weight:{t:"Weight Fill List",d:"New Tournament Weight Fill module.",h:"Try",p:["Fill Weight","Apply"],lab:"12 · Weight List"},
+  "weight-modal":{t:"Fill Weight",d:"Modal / sheet — set actual weight.",h:"Try",p:["Save weight"],lab:"13 · Fill Weight"},
+  "apply-modal":{t:"Apply Tournament",d:"Pick open state tournament for athlete.",h:"Try",p:["Submit application"],lab:"14 · Apply"},
+  "create-list":{t:"Create Tournament",d:"District tournaments list + flags.",h:"Try",p:["+ Add","Edit"],lab:"15 · Create List"},
+  "create-add":{t:"Add Tournament",d:"Title, gender/cat/event, dates, toggles.",h:"Try",p:["Create"],lab:"16 · Add"},
+  "create-edit":{t:"Edit Flags",d:"Apply / Draw / Coach weight / Athlete apply.",h:"Try",p:["Save flags"],lab:"17 · Edit"},
+  "apply-state":{t:"Apply Tournament",d:"State tournaments → view applicants.",h:"Try",p:["Open applicants"],lab:"18 · State Apply"},
+  "apply-district":{t:"Applied District",d:"District-created tournament applications.",h:"Try",p:["Open applicants"],lab:"19 · District"},
+  applicants:{t:"Applicants",d:"Cards, forms, edit, delete, Final Submit.",h:"Try",p:["Final submit","Card / Form"],lab:"20 · Applicants"},
+  "app-edit":{t:"Edit Application",d:"Actual weight + tournament rematch.",h:"Try",p:["Save"],lab:"21 · Edit App"},
+  "reg-form":{t:"Registration Form",d:"Printable overlay form.",h:"Try",p:["Download / Print"],lab:"22 · Form"},
+  "player-card":{t:"Player Card",d:"Tournament player ID card.",h:"Try",p:["Download"],lab:"23 · Card"},
+  coaches:{t:"Coaches",d:"District coaches + Stop Apply toggle.",h:"Try",p:["Open coach","Stop apply"],lab:"24 · Coaches"},
+  "coach-detail":{t:"Coach Detail",d:"Contact + Stop Apply Tournament.",h:"Try",p:["Toggle stop"],lab:"25 · Coach"},
+  referees:{t:"Referees",d:"District referees list (read-only status).",h:"Try",p:["Open referee"],lab:"26 · Refs"},
+  "ref-detail":{t:"Referee Detail",d:"Referee profile view.",h:"Try",p:["Back"],lab:"27 · Ref"},
+  draw:{t:"Draw Tournaments",d:"Pick event for draw sheet.",h:"Try",p:["Open categories"],lab:"28 · Draw"},
+  "draw-cats":{t:"Draw Categories",d:"Gender / weight / event divisions.",h:"Try",p:["View bracket"],lab:"29 · Cats"},
+  "draw-view":{t:"Bracket View",d:"Single-elim bracket + export.",h:"Try",p:["Export"],lab:"30 · Bracket"},
+  "bt-select":{t:"Best Test · Select",d:"Checkbox athletes → Next.",h:"Try",p:["Select → Next"],lab:"31 · Select"},
+  "bt-apply":{t:"Exam + Belt",d:"Exam date, place, per-athlete belt.",h:"Try",p:["Submit batch"],lab:"32 · Exam"},
+  "bt-list":{t:"BT Applications",d:"Batch list + status.",h:"Try",p:["View batch"],lab:"33 · List"},
+  "bt-view":{t:"Batch Detail",d:"Belts, grades, downloads when ready.",h:"Try",p:["Open certificates"],lab:"34 · Batch"},
+  "bt-certs":{t:"Certificates",d:"Print all / download each.",h:"Try",p:["Download"],lab:"35 · Certs"}
+};
+
+let screen = "splash";
+let filter = "All";
+let sheet = null;
+const history = [];
+const selectedBT = new Set(["1","2"]);
+
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove("show"), 1800);
+}
+
+function go(id, push=true){
+  if(push && screen && screen !== id) history.push(screen);
+  screen = id;
+  sheet = null;
+  const info = INFO[id] || {t:id,d:"",h:"",p:[],lab:id};
+  document.getElementById("t").textContent = info.t;
+  document.getElementById("d").textContent = info.d;
+  document.getElementById("h").textContent = info.h;
+  document.getElementById("p").innerHTML = (info.p||[]).map(x=>`<li>${x}</li>`).join("");
+  document.getElementById("lab").textContent = info.lab;
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on", n.dataset.s===id));
+  render();
+}
+
+function back(){
+  const prev = history.pop();
+  if(prev) go(prev, false);
+  else go("dash", false);
+}
+
+function sb(light){ return `<div class="sb${light?" light":""}"><span>9:41</span><span>5G ■■■</span></div>`; }
+
+function bnav(active){
+  const items = [
+    ["Home","⌂","dash"],
+    ["Athletes","👥","athletes"],
+    ["Weight","⚖","weight"],
+    ["Events","⚔","apply-state"],
+    ["More","☰","more"]
+  ];
+  return `<div class="bnav">${items.map(([l,ic,s])=>`
+    <button class="${s===active?"on":""}" data-go="${s}"><span class="ic">${ic}</span>${l}</button>
+  `).join("")}</div>`;
+}
+
+function hdr(title, backBtn=true, right=""){
+  return `<div class="hdr">${backBtn?`<button class="back" data-back>‹</button>`:""}<h2 style="flex:1">${title}</h2>${right}</div>`;
+}
+
+function chips(opts, cur){
+  return `<div class="fchips">${opts.map(o=>`<button class="fchip ${o===cur?"on":""}" data-filter="${o}">${o}</button>`).join("")}</div>`;
+}
+
+const views = {
+  splash(){
+    return `<div class="splash" data-go="login">
+      <div class="ring"></div>
+      <h1>RTUID</h1>
+      <p>District Officer App</p>
+      <div class="go">TAP TO ENTER ▸</div>
+    </div>`;
+  },
+  login(){
+    return `${sb()}
+    <div class="sc pad">
+      <div class="hero" style="border-radius:18px;margin:8px 0 14px">
+        <div class="eye">District Officer</div>
+        <h2>DO LOGIN</h2>
+        <p>Same credentials as web Sub Admin</p>
+      </div>
+      <div class="field"><label>Email</label><input value="do.jaipur@rtuid.in" /></div>
+      <div class="field"><label>Password</label><input type="password" value="••••••••" /></div>
+      <button class="btn btn-r" data-go="dash">Login</button>
+    </div>`;
+  },
+  dash(){
+    return `${sb(true)}
+    <div class="sc">
+      <div class="hero">
+        <div class="eye">Your district</div>
+        <h2>JAIPUR</h2>
+        <p>District Officer control center</p>
+      </div>
+      <div class="pad">
+        <div class="stats">
+          <div class="stat" data-go="athletes"><b>486</b><span>Athletes</span></div>
+          <div class="stat" data-go="apply-state"><b>12</b><span>Events</span></div>
+          <div class="stat" data-go="coaches"><b>38</b><span>Coaches</span></div>
+          <div class="stat" data-go="draw"><b>6</b><span>Draws</span></div>
+        </div>
+        <div class="section">Quick actions</div>
+        <div class="tiles">
+          <div class="tile" data-go="athlete-verify"><div class="t" style="background:linear-gradient(135deg,#c62828,#e53935)">✓</div><b>Verify</b><small>12 pending</small></div>
+          <div class="tile" data-go="weight"><div class="t" style="background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204">⚖</div><b>Weight Fill</b><small>State apply</small></div>
+          <div class="tile" data-go="create-list"><div class="t" style="background:linear-gradient(135deg,#0b1f45,#1e56b0)">＋</div><b>Create Event</b><small>District</small></div>
+          <div class="tile" data-go="bt-select"><div class="t" style="background:linear-gradient(135deg,#334155,#64748b)">📜</div><b>Best Test</b><small>Certificates</small></div>
+        </div>
+      </div>
+    </div>
+    ${bnav("dash")}`;
+  },
+  more(){
+    const items = [
+      ["athletes","Athletes","Verify · Add · Detail"],
+      ["weight","Weight Fill","Fill weight · Apply state"],
+      ["create-list","Create Tournament","District events + flags"],
+      ["apply-state","Apply Tournament","State applicants"],
+      ["apply-district","Applied District","District applicants"],
+      ["coaches","Coaches","Stop apply toggle"],
+      ["referees","Referees","District list"],
+      ["draw","Draw Sheet","Brackets · Export"],
+      ["bt-select","Best Test Cert","Select · Apply · Download"],
+      ["profile","Update Profile","Name · Phone · Photo"],
+      ["password","Change Password","Security"],
+      ["idcard","DO ID Card","PDF download"]
+    ];
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("More", false)}
+      ${items.map(([s,t,m])=>`
+        <div class="li" data-go="${s}">
+          <div class="av">${t.slice(0,2).toUpperCase()}</div>
+          <div class="m"><b>${t}</b><small>${m}</small></div>
+          <span class="chev">›</span>
+        </div>
+      `).join("")}
+      <button class="btn btn-o" data-act="logout" style="margin-top:8px">Logout</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  profile(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Update Profile")}
+      <div class="uploader" data-act="photo"><b>📷 Profile photo</b><small>Tap to change</small></div>
+      <div class="field"><label>Full name</label><input value="Ramesh Sharma" /></div>
+      <div class="field"><label>Email</label><input value="do.jaipur@rtuid.in" /></div>
+      <div class="field"><label>Mobile</label><input value="+91 98765 01234" /></div>
+      <button class="btn btn-p" data-act="saved">Save profile</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  password(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Change Password")}
+      <div class="field"><label>Current password</label><input type="password" value="••••••••" /></div>
+      <div class="field"><label>New password</label><input type="password" placeholder="6–12 characters" /></div>
+      <div class="field"><label>Confirm new</label><input type="password" placeholder="Re-enter" /></div>
+      <button class="btn btn-r" data-act="pwd">Update password</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  idcard(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("DO ID Card")}
+      <div class="idbox">
+        <div style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#64748b">RAJASTHAN TAEKWONDO</div>
+        <div class="ph"></div>
+        <b style="font-size:16px">Ramesh Sharma</b>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">District Officer · Jaipur</div>
+        <div style="margin-top:10px;font-size:11px;font-weight:700">RF-ID · RTU-DO-JPR-01</div>
+        <div style="font-size:11px;color:#64748b">Valid · 2026–27</div>
+      </div>
+      <button class="btn btn-g" data-act="dl">Download Card PDF</button>
+      <button class="btn btn-o" style="margin-top:8px" data-act="share">Share</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  athletes(){
+    const rows = [
+      ["RK","Rohitash Kumar","U-54 · Pending","Pending","r"],
+      ["AS","Aman Singh","U-58 · Approved","Approved","g"],
+      ["PS","Priya Sharma","U-49 · Reject","Reject",""],
+      ["VK","Vikas Meena","U-63 · Approved","Approved","g"]
+    ].filter(r => filter==="All" || r[3]===filter || (filter==="Pending"&&r[3]==="Pending"));
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Athletes", false, `<button class="btn btn-r btn-sm" data-go="athlete-add">+ Add</button>`)}
+      <div class="search"><input placeholder="Search name / IT UID..." /></div>
+      ${chips(["All","Pending","Approved","Reject"], filter)}
+      ${rows.map(([a,n,m,st,cls])=>`
+        <div class="li" data-go="athlete-detail">
+          <div class="av ${cls}">${a}</div>
+          <div class="m"><b>${n}</b><small>${m}</small></div>
+          <span class="badge ${st==="Approved"?"b-ok":st==="Pending"?"b-warn":"b-danger"}">${st}</span>
+          <span class="chev">›</span>
+        </div>
+      `).join("")}
+      <button class="btn btn-o" data-act="excel">Export Excel</button>
+    </div>
+    ${bnav("athletes")}`;
+  },
+  "athlete-add"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Add Athlete")}
+      <div class="section">Basic</div>
+      <div class="field"><label>Full name</label><input placeholder="Athlete name" /></div>
+      <div class="field"><label>IT UID</label><input placeholder="IT UID" /></div>
+      <div class="field"><label>Father name</label><input /></div>
+      <div class="field"><label>DOB</label><input type="date" /></div>
+      <div class="field"><label>Mobile</label><input placeholder="10 digit" /></div>
+      <div class="field"><label>WhatsApp</label><input /></div>
+      <div class="field"><label>Email</label><input /></div>
+      <div class="field"><label>Gender</label><select><option>Male</option><option>Female</option></select></div>
+      <div class="field"><label>Category</label><select><option>Cadet</option><option>Junior</option><option>Senior</option></select></div>
+      <div class="field"><label>District</label><input value="Jaipur" disabled /></div>
+      <div class="field"><label>Coach</label><select><option>Suresh Yadav</option><option>Ravi Kumar</option></select></div>
+      <div class="field"><label>Address</label><textarea rows="2"></textarea></div>
+      <div class="section">Documents</div>
+      <div class="uploader" data-act="photo"><b>Photo</b><small>Passport size</small></div>
+      <div class="uploader" data-act="photo"><b>Aadhar front / back</b><small>Images</small></div>
+      <div class="uploader" data-act="photo"><b>DOB certificate</b></div>
+      <div class="uploader" data-act="photo"><b>Signature · Belt cert</b></div>
+      <button class="btn btn-r" data-act="save-athlete">Submit (Pending)</button>
+    </div>`;
+  },
+  "athlete-detail"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Athlete Detail")}
+      <div class="hero" style="border-radius:18px;margin:0 0 12px">
+        <div class="eye">Athlete</div>
+        <div style="display:flex;gap:12px;align-items:center;position:relative;z-index:1;margin-top:8px">
+          <div style="width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-weight:800;border:2px solid rgba(245,199,106,.5)">RK</div>
+          <div><h2 style="font-size:26px;margin:0">Rohitash Kumar</h2><p style="margin:0">U-54 · Jaipur</p></div>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <span class="badge b-warn">Pending</span>
+        <span style="font-size:11px;font-weight:700;color:#64748b">RTUID/JPR/SA/1021</span>
+      </div>
+      ${[["IT UID","RTU-A-1021"],["Father","Ram Kumar"],["DOB","12 Mar 2008"],["Mobile","9876511221"],["Coach","Suresh Yadav"],["Gender","Male"],["Category","Cadet"]].map(([l,v])=>`
+        <div class="card static row"><span style="font-size:12px;color:#64748b">${l}</span><b style="font-size:13px">${v}</b></div>
+      `).join("")}
+      <div class="section">Documents</div>
+      <div class="row" style="gap:8px;margin-bottom:12px">
+        <div class="card static" style="flex:1;text-align:center;padding:18px 8px" data-act="photo">📷 Photo</div>
+        <div class="card static" style="flex:1;text-align:center;padding:18px 8px" data-act="photo">🪪 Aadhar</div>
+        <div class="card static" style="flex:1;text-align:center;padding:18px 8px" data-act="photo">📄 DOB</div>
+      </div>
+      <div class="field"><label>Status</label>
+        <select><option>Pending</option><option>Approved</option><option>Reject</option></select>
+      </div>
+      <button class="btn btn-p" data-act="status">Update status</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-g" data-act="verify">Verify ✓</button>
+        <button class="btn btn-o" data-go="athlete-add">Edit</button>
+      </div>
+    </div>
+    ${bnav("athletes")}`;
+  },
+  "athlete-verify"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Verify Queue")}
+      <p style="font-size:12px;color:#64748b;margin-bottom:10px">1st-stage DO verification (single-district)</p>
+      ${[
+        ["RK","Rohitash Kumar","Docs uploaded · Pending"],
+        ["NS","Neha Soni","Aadhar pending"],
+        ["AM","Aryan Mehta","Ready to verify"]
+      ].map(([a,n,m])=>`
+        <div class="card">
+          <div class="row">
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="av r" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(145deg,#c62828,#e53935)">${a}</div>
+              <div><b style="font-size:13px">${n}</b><div style="font-size:11px;color:#64748b">${m}</div></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-p btn-sm" data-act="verify" style="flex:1">Verify</button>
+            <button class="btn btn-o btn-sm" data-act="reject" style="flex:1">Reject</button>
+            <button class="btn btn-o btn-sm" data-go="athlete-detail">View</button>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("athletes")}`;
+  },
+  weight(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Weight Fill", false)}
+      <div class="card static" style="background:#eff6ff;border-color:#bfdbfe">
+        <b style="font-size:13px">New Tournament Weight Fill</b>
+        <div style="font-size:11px;color:#1e40af;margin-top:4px">Permission: Add Weight · Apply</div>
+      </div>
+      <div class="search"><input placeholder="Search athlete..." /></div>
+      ${chips(["All","No weight","Ready","Applied"], filter)}
+      ${[
+        ["AS","Aman Singh","54.2 kg · Ready","Apply"],
+        ["RK","Rohitash Kumar","— · Incomplete","Weight"],
+        ["VK","Vikas Meena","63.0 kg · Applied","Done"]
+      ].map(([a,n,m,act])=>`
+        <div class="li">
+          <div class="av g">${a}</div>
+          <div class="m"><b>${n}</b><small>${m}</small></div>
+          ${act==="Weight"?`<button class="btn btn-g btn-sm" data-go="weight-modal">Weight</button>`:""}
+          ${act==="Apply"?`<button class="btn btn-r btn-sm" data-go="apply-modal">Apply</button>`:""}
+          ${act==="Done"?`<span class="badge b-ok">Applied</span>`:""}
+        </div>
+      `).join("")}
+      <button class="btn btn-o" data-act="excel">Export Excel</button>
+    </div>
+    ${bnav("weight")}`;
+  },
+  "weight-modal"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Fill Weight")}
+      <div class="li" style="cursor:default">
+        <div class="av r">RK</div>
+        <div class="m"><b>Rohitash Kumar</b><small>Cadet · Male · Jaipur</small></div>
+      </div>
+      <div class="field"><label>Actual weight (kg)</label><input type="number" placeholder="e.g. 53.8" value="53.8" /></div>
+      <div class="field"><label>Weight category</label><select><option>U-54</option><option>U-58</option><option>U-63</option></select></div>
+      <button class="btn btn-g" data-act="save-weight">Save weight</button>
+      <button class="btn btn-o" style="margin-top:8px" data-go="apply-modal">Save & Apply</button>
+    </div>`;
+  },
+  "apply-modal"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Apply Tournament")}
+      <div class="li" style="cursor:default">
+        <div class="av g">AS</div>
+        <div class="m"><b>Aman Singh</b><small>54.2 kg · Approved · Male Cadet</small></div>
+      </div>
+      <div class="field"><label>Open state tournaments</label>
+        <select>
+          <option>State Open Jaipur 2026</option>
+          <option>Rajasthan Ranking Round 2</option>
+        </select>
+      </div>
+      <div class="card static" style="font-size:12px;color:#64748b;line-height:1.5">
+        District tournaments is path se apply nahi hote — sirf state events.
+      </div>
+      <button class="btn btn-r" data-act="applied">Submit application</button>
+    </div>`;
+  },
+  "create-list"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Create Tournament", false, `<button class="btn btn-r btn-sm" data-go="create-add">+ Add</button>`)}
+      <div class="search"><input placeholder="Search title..." /></div>
+      ${[
+        ["District Meet Jaipur","02–04 May · Apply ON · Draw ON"],
+        ["Inter-Club Cup","12–13 Jun · Coach Weight ON"]
+      ].map(([t,m])=>`
+        <div class="card" data-go="create-edit">
+          <div class="row"><b style="font-size:14px">${t}</b><span class="chev">›</span></div>
+          <div style="font-size:11px;color:#64748b;margin-top:6px">${m}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <span class="badge b-ok">Apply</span>
+            <span class="badge b-info">Draw</span>
+            <span class="badge b-warn">Coach Wt</span>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("more")}`;
+  },
+  "create-add"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Add Tournament")}
+      <div class="field"><label>Title</label><input placeholder="District Meet…" /></div>
+      <div class="field"><label>Gender</label><select multiple style="height:70px"><option selected>Male</option><option selected>Female</option></select></div>
+      <div class="field"><label>Category</label><select><option>Cadet</option><option>Junior</option><option>Senior</option></select></div>
+      <div class="field"><label>Event</label><select><option>Kyorugi</option><option>Poomsae</option></select></div>
+      <div class="field"><label>Start date</label><input type="date" /></div>
+      <div class="field"><label>End date</label><input type="date" /></div>
+      <div class="section">Options</div>
+      <div class="toggle"><span>District Apply</span><div class="sw on" data-act="tog"></div></div>
+      <div class="toggle"><span>District Draw Sheet</span><div class="sw on" data-act="tog"></div></div>
+      <div class="toggle"><span>Coach Apply Weight</span><div class="sw" data-act="tog"></div></div>
+      <div class="toggle"><span>Athlete Login Apply</span><div class="sw" data-act="tog"></div></div>
+      <button class="btn btn-r" data-act="created">Create tournament</button>
+    </div>`;
+  },
+  "create-edit"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Edit Tournament")}
+      <div class="field"><label>Title</label><input value="District Meet Jaipur" /></div>
+      <div class="field"><label>Start date</label><input type="date" value="2026-05-02" /></div>
+      <div class="field"><label>End date</label><input type="date" value="2026-05-04" /></div>
+      <div class="section">Flags</div>
+      <div class="toggle"><span>District Apply</span><div class="sw on" data-act="tog"></div></div>
+      <div class="toggle"><span>District Draw Sheet</span><div class="sw on" data-act="tog"></div></div>
+      <div class="toggle"><span>Coach Apply Weight</span><div class="sw on" data-act="tog"></div></div>
+      <div class="toggle"><span>Athlete Login Apply</span><div class="sw" data-act="tog"></div></div>
+      <button class="btn btn-p" data-act="flags">Save flags</button>
+    </div>`;
+  },
+  "apply-state"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Apply Tournament", false)}
+      <div class="search"><input placeholder="Search tournament..." /></div>
+      ${chips(["All","Open","Closed"], filter)}
+      <div class="feat" data-go="applicants">
+        <div class="top"><div class="eye">State event</div><h3>STATE OPEN JAIPUR</h3><div style="font-size:12px;opacity:.85">12–14 Apr 2026</div></div>
+        <div class="bot row"><span class="badge b-ok">Open</span><b style="color:#0b1f45;font-size:13px">View apps ›</b></div>
+      </div>
+      <div class="li" data-go="applicants">
+        <div class="av">RR</div>
+        <div class="m"><b>Ranking Round 2</b><small>01–03 May · Open</small></div>
+        <span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("apply-state")}`;
+  },
+  "apply-district"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Applied District")}
+      <p style="font-size:12px;color:#64748b;margin-bottom:10px">District-created tournaments · your district</p>
+      <div class="li" data-go="applicants">
+        <div class="av g">DM</div>
+        <div class="m"><b>District Meet Jaipur</b><small>44 apps · Apply ON</small></div>
+        <span class="badge b-ok">Live</span>
+        <span class="chev">›</span>
+      </div>
+      <div class="li" data-go="applicants">
+        <div class="av">IC</div>
+        <div class="m"><b>Inter-Club Cup</b><small>18 apps</small></div>
+        <span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("apply-state")}`;
+  },
+  applicants(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Applicants")}
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn btn-o btn-sm" data-act="all-forms">All Forms</button>
+        <button class="btn btn-o btn-sm" data-act="all-cards">All Cards</button>
+        <button class="btn btn-r btn-sm" data-act="final">Final Submit</button>
+      </div>
+      ${[
+        ["RK","Rohitash Kumar","U-54 · 53.8 kg"],
+        ["AS","Aman Singh","U-58 · 57.1 kg"],
+        ["PS","Priya Sharma","U-49 · 48.2 kg"]
+      ].map(([a,n,m])=>`
+        <div class="card">
+          <div class="row">
+            <div style="display:flex;gap:10px;align-items:center;min-width:0">
+              <div class="av r" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(145deg,#c62828,#e53935)">${a}</div>
+              <div style="min-width:0"><b style="font-size:13px">${n}</b><div style="font-size:11px;color:#64748b">${m}</div></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn btn-o btn-sm" data-go="player-card">ID Card</button>
+            <button class="btn btn-o btn-sm" data-go="reg-form">Form</button>
+            <button class="btn btn-o btn-sm" data-go="app-edit">Edit</button>
+            <button class="btn btn-o btn-sm" data-act="del">Delete</button>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("apply-state")}`;
+  },
+  "app-edit"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Edit Application")}
+      <div class="field"><label>Athlete</label><input value="Rohitash Kumar" disabled /></div>
+      <div class="field"><label>Actual weight (kg)</label><input type="number" value="53.8" /></div>
+      <div class="field"><label>Tournament</label>
+        <select><option>State Open Jaipur — Male Cadet U-54</option><option>State Open — Male Cadet U-58</option></select>
+      </div>
+      <button class="btn btn-p" data-act="app-saved">Save changes</button>
+    </div>`;
+  },
+  "reg-form"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Registration Form")}
+      <div class="card static" style="min-height:280px;background:#fffef8;border:2px solid #0b1f45">
+        <div style="text-align:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px">
+          <div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:.06em;color:#0b1f45">RTUID ENTRY FORM</div>
+          <div style="font-size:11px;color:#64748b">State Open Jaipur 2026</div>
+        </div>
+        ${[["Name","Rohitash Kumar"],["District","Jaipur"],["Category","Cadet Male U-54"],["Weight","53.8 kg"],["Coach","Suresh Yadav"]].map(([l,v])=>`
+          <div class="row" style="padding:6px 0;border-bottom:1px dotted #e2e8f0;font-size:12px"><span>${l}</span><b>${v}</b></div>
+        `).join("")}
+      </div>
+      <button class="btn btn-g" data-act="dl">Download / Print</button>
+    </div>`;
+  },
+  "player-card"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Player Card")}
+      <div class="idbox" style="background:linear-gradient(165deg,#0b1f45,#1e56b0);color:#fff;border:0">
+        <div style="font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.8">TOURNAMENT ID</div>
+        <div class="ph" style="background:linear-gradient(180deg,#94a3b8,#475569)"></div>
+        <b style="font-size:18px">Rohitash Kumar</b>
+        <div style="font-size:12px;opacity:.85;margin-top:4px">Male · Cadet · U-54</div>
+        <div style="margin-top:10px;font-size:11px">State Open Jaipur · Dist. Jaipur</div>
+      </div>
+      <button class="btn btn-g" data-act="dl">Download Card</button>
+    </div>`;
+  },
+  coaches(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Coaches")}
+      <div class="search"><input placeholder="Search coaches..." /></div>
+      ${chips(["All","Active","Inactive"], filter)}
+      ${[
+        ["SY","Suresh Yadav","Active · 48 athletes","Allowed"],
+        ["RK","Ravi Kumar","Active · 22 athletes","Stopped"],
+        ["MJ","Meena Joshi","Inactive · 0","Allowed"]
+      ].map(([a,n,m,st])=>`
+        <div class="li" data-go="coach-detail">
+          <div class="av g">${a}</div>
+          <div class="m"><b>${n}</b><small>${m}</small></div>
+          <span class="badge ${st==="Stopped"?"b-danger":"b-ok"}">${st}</span>
+          <span class="chev">›</span>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("more")}`;
+  },
+  "coach-detail"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Coach Detail")}
+      <div class="hero" style="border-radius:18px;margin:0 0 12px;background:linear-gradient(135deg,#c9851f,#0b1f45)">
+        <div class="eye">Coach</div>
+        <h2>SURESH YADAV</h2>
+        <p>Jaipur · 48 athletes</p>
+      </div>
+      ${[["Email","suresh@coach.in"],["Mobile","9876501234"],["Status","Active"]].map(([l,v])=>`
+        <div class="card static row"><span style="font-size:12px;color:#64748b">${l}</span><b style="font-size:13px">${v}</b></div>
+      `).join("")}
+      <div class="toggle" style="margin-top:8px">
+        <div><b style="font-size:13px">Stop Apply Tournament</b><div style="font-size:11px;color:#64748b">Block coach weight / apply</div></div>
+        <div class="sw" data-act="stop-apply"></div>
+      </div>
+      <button class="btn btn-o" style="margin-top:8px" data-act="call">Call coach</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  referees(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Referees")}
+      <div class="search"><input placeholder="Search referees..." /></div>
+      <div class="li" data-go="ref-detail">
+        <div class="av">BP</div>
+        <div class="m"><b>Bhanu Pratap</b><small>Technical · Active</small></div>
+        <span class="badge b-ok">Active</span><span class="chev">›</span>
+      </div>
+      <div class="li" data-go="ref-detail">
+        <div class="av g">SK</div>
+        <div class="m"><b>Shazad Khan</b><small>State · Active</small></div>
+        <span class="badge b-ok">Active</span><span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("more")}`;
+  },
+  "ref-detail"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Referee Detail")}
+      <div class="hero" style="border-radius:18px;margin:0 0 12px;background:linear-gradient(135deg,#1e56b0,#0b1f45)">
+        <div class="eye">Referee</div>
+        <h2>BHANU PRATAP</h2>
+        <p>Technical · Jaipur</p>
+      </div>
+      ${[["Level","Technical"],["Email","bhanu@ref.in"],["Mobile","9876522001"],["Status","Active"]].map(([l,v])=>`
+        <div class="card static row"><span style="font-size:12px;color:#64748b">${l}</span><b style="font-size:13px">${v}</b></div>
+      `).join("")}
+    </div>
+    ${bnav("more")}`;
+  },
+  draw(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Draw Sheet", false)}
+      <div class="search"><input placeholder="Search tournament..." /></div>
+      <div class="li" data-go="draw-cats">
+        <div class="av">SO</div>
+        <div class="m"><b>State Open Jaipur</b><small>Draw verified · View</small></div>
+        <span class="chev">›</span>
+      </div>
+      <div class="li" data-go="draw-cats">
+        <div class="av g">DM</div>
+        <div class="m"><b>District Meet</b><small>Draw ON · District</small></div>
+        <span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("more")}`;
+  },
+  "draw-cats"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Categories")}
+      ${[
+        ["Male Cadet U-54","Kyorugi · 8 players"],
+        ["Male Cadet U-58","Kyorugi · 12 players"],
+        ["Female Cadet U-49","Kyorugi · 6 players"]
+      ].map(([t,m])=>`
+        <div class="li" data-go="draw-view">
+          <div class="av r">${t.slice(0,2)}</div>
+          <div class="m"><b>${t}</b><small>${m}</small></div>
+          <span class="chev">›</span>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("more")}`;
+  },
+  "draw-view"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Bracket")}
+      <div class="bracket">
+        <h3>MALE CADET U-54</h3>
+        <div style="font-size:12px;opacity:.8;margin:6px 0 14px">Single elimination · 8 athletes</div>
+        <div style="font-size:11px;line-height:1.8;opacity:.95;text-align:left;max-width:200px;margin:0 auto">
+          Rohitash ──┐<br>
+          Bye ───────┴── QF<br>
+          Aman ──────┐<br>
+          Vikas ─────┴── QF
+        </div>
+      </div>
+      <button class="btn btn-g" data-act="export">Export draw sheet</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  "bt-select"(){
+    const athletes = [
+      ["1","RK","Rohitash Kumar","Cadet · Approved"],
+      ["2","AS","Aman Singh","Cadet · Approved"],
+      ["3","VK","Vikas Meena","Junior · Approved"],
+      ["4","PS","Priya Sharma","Cadet · Approved"]
+    ];
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Select Athletes")}
+      <div class="search"><input placeholder="Search athletes..." /></div>
+      ${athletes.map(([id,a,n,m])=>`
+        <label class="check">
+          <input type="checkbox" data-bt="${id}" ${selectedBT.has(id)?"checked":""} />
+          <div class="av ${id==="1"?"r":"g"}" style="width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;background:linear-gradient(145deg,#0b1f45,#1e56b0)">${a}</div>
+          <div style="flex:1"><b style="font-size:13px">${n}</b><div style="font-size:11px;color:#64748b">${m}</div></div>
+        </label>
+      `).join("")}
+      <button class="btn btn-r" style="margin-top:12px" data-go="bt-apply">Next (${selectedBT.size} selected)</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  "bt-apply"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Exam + Belt")}
+      <div class="field"><label>Exam date</label><input type="date" value="2026-04-20" /></div>
+      <div class="field"><label>Place</label><input value="SMS Stadium, Jaipur" /></div>
+      <div class="section">Belts (higher only)</div>
+      ${[
+        ["Rohitash Kumar","1st Dan","2nd Dan"],
+        ["Aman Singh","1st Kup","1st Dan"]
+      ].map(([n,last,next])=>`
+        <div class="card static">
+          <b style="font-size:13px">${n}</b>
+          <div style="font-size:11px;color:#64748b;margin:4px 0 8px">Last belt · ${last}</div>
+          <div class="field" style="margin:0"><label>Apply belt</label>
+            <select><option>${next}</option><option>3rd Dan</option></select>
+          </div>
+        </div>
+      `).join("")}
+      <button class="btn btn-r" data-act="bt-submit">Submit application</button>
+    </div>`;
+  },
+  "bt-list"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("BT Applications", false)}
+      <div class="li" data-go="bt-view">
+        <div class="av g">20</div>
+        <div class="m"><b>20 Apr · SMS Stadium</b><small>2 athletes · Applied</small></div>
+        <span class="badge b-warn">Applied</span><span class="chev">›</span>
+      </div>
+      <div class="li" data-go="bt-view">
+        <div class="av">12</div>
+        <div class="m"><b>12 Mar · District Hall</b><small>5 athletes · Graded</small></div>
+        <span class="badge b-ok">Graded</span><span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("more")}`;
+  },
+  "bt-view"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Batch Detail")}
+      <div class="card static">
+        <div class="row"><span style="font-size:12px;color:#64748b">Exam</span><b>20 Apr 2026</b></div>
+        <div class="row" style="margin-top:6px"><span style="font-size:12px;color:#64748b">Place</span><b>SMS Stadium</b></div>
+        <div class="row" style="margin-top:6px"><span style="font-size:12px;color:#64748b">Status</span><span class="badge b-ok">Graded</span></div>
+      </div>
+      ${[
+        ["Rohitash Kumar","2nd Dan","A"],
+        ["Aman Singh","1st Dan","B"]
+      ].map(([n,belt,g])=>`
+        <div class="card static row">
+          <div><b style="font-size:13px">${n}</b><div style="font-size:11px;color:#64748b">${belt}</div></div>
+          <span class="badge b-ok">Grade ${g}</span>
+        </div>
+      `).join("")}
+      <button class="btn btn-g" data-go="bt-certs">View / Download certificates</button>
+    </div>
+    ${bnav("more")}`;
+  },
+  "bt-certs"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Certificates")}
+      <button class="btn btn-p" style="margin-bottom:12px" data-act="print">Print All</button>
+      ${["Rohitash Kumar — 2nd Dan","Aman Singh — 1st Dan"].map(n=>`
+        <div class="card">
+          <div style="height:120px;border-radius:12px;background:linear-gradient(135deg,#fff7ed,#fee2e2);border:1px dashed #f59e0b;display:grid;place-items:center;margin-bottom:10px">
+            <div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:20px;color:#0b1f45">BEST TEST CERT</div><div style="font-size:11px;color:#64748b">${n}</div></div>
+          </div>
+          <button class="btn btn-g btn-sm" data-act="dl" style="width:100%">Download</button>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("more")}`;
+  }
+};
+
+function render(){
+  const fn = views[screen];
+  document.getElementById("app").innerHTML = fn ? fn() : `${sb()}<div class="pad"><p>Missing: ${screen}</p></div>`;
+}
+
+document.getElementById("app").addEventListener("click", (e)=>{
+  const t = e.target.closest("[data-go],[data-back],[data-act],[data-filter]");
+  if(!t) return;
+  if(t.dataset.back !== undefined){ back(); return; }
+  if(t.dataset.filter){ filter = t.dataset.filter; render(); return; }
+  if(t.dataset.act){
+    const a = t.dataset.act;
+    if(a==="dl") toast("Download started…");
+    else if(a==="share") toast("Share sheet opened");
+    else if(a==="saved") toast("Profile saved");
+    else if(a==="pwd") toast("Password updated");
+    else if(a==="photo") toast("File picker opened");
+    else if(a==="excel") toast("Excel exporting…");
+    else if(a==="save-athlete"){ toast("Athlete submitted · Pending"); go("athletes"); }
+    else if(a==="status") toast("Status updated");
+    else if(a==="verify") toast("Verified ✓");
+    else if(a==="reject") toast("Rejected");
+    else if(a==="save-weight"){ toast("Weight saved"); go("weight"); }
+    else if(a==="applied"){ toast("Application submitted"); go("weight"); }
+    else if(a==="created"){ toast("Tournament created"); go("create-list"); }
+    else if(a==="flags"){ toast("Flags saved"); go("create-list"); }
+    else if(a==="final") toast("Final submit done · locked");
+    else if(a==="all-forms") toast("Downloading all forms…");
+    else if(a==="all-cards") toast("Downloading all cards…");
+    else if(a==="del") toast("Application deleted");
+    else if(a==="app-saved"){ toast("Application updated"); go("applicants"); }
+    else if(a==="export") toast("Draw sheet exported");
+    else if(a==="call") toast("Calling…");
+    else if(a==="logout"){ toast("Logged out"); go("login", false); }
+    else if(a==="bt-submit"){ toast("Best Test applied"); go("bt-list"); }
+    else if(a==="print") toast("Print dialog…");
+    else if(a==="tog" || a==="stop-apply"){
+      t.classList.toggle("on");
+      if(a==="stop-apply") toast(t.classList.contains("on") ? "Apply stopped" : "Apply allowed");
+      return;
+    }
+    if(!t.dataset.go) return;
+  }
+  if(t.dataset.go) go(t.dataset.go);
+});
+
+document.getElementById("app").addEventListener("change", (e)=>{
+  const cb = e.target.closest("[data-bt]");
+  if(!cb) return;
+  if(cb.checked) selectedBT.add(cb.dataset.bt);
+  else selectedBT.delete(cb.dataset.bt);
+  render();
+});
+
+document.querySelectorAll(".nav").forEach(n=>{
+  n.addEventListener("click", ()=>{
+    history.length = 0;
+    filter = "All";
+    go(n.dataset.s, false);
+  });
+});
+
+go("splash", false);
+
+if(new URLSearchParams(location.search).has('app') || /mobile\.html$/.test(location.pathname)){
+  document.body.classList.add('app-mode');
+}
+</script>
+</body>
+</html>

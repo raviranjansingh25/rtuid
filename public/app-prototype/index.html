@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RTUID — Sports Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0b1f45; --navy2:#132b5c; --blue:#1e56b0;
+  --red:#c62828; --red2:#e53935;
+  --gold:#e6a23c; --gold2:#f5c76a;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --ok:#059669; --warn:#d97706; --bg:#f1f5f9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Outfit,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 0% -10%,#f8c9a0 0%,transparent 50%),
+    radial-gradient(800px 400px at 100% 0%,#9eb6e8 0%,transparent 48%),
+    linear-gradient(160deg,#0b1f45 0%,#1a3568 40%,#dce6f5 40.1%,#eef2f8 100%);
+}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr) 390px;min-height:100vh}
+.side{
+  background:linear-gradient(185deg,#070f22,#0b1f45 55%,#163a7a);
+  color:#fff;padding:16px 10px 24px;overflow-y:auto;
+}
+.side::-webkit-scrollbar{width:4px}
+.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
+.logo-row{display:flex;gap:10px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:12px}
+.logo-mark{
+  width:44px;height:44px;border-radius:50%;border:2px solid var(--gold2);flex-shrink:0;
+  background:
+    radial-gradient(circle at 32% 28%,#ffd28a,#e67e22 36%,#c62828 58%,#0b1f45 82%);
+  box-shadow:0 0 0 4px rgba(230,162,60,.15);
+}
+.brand{font-family:"Bebas Neue",sans-serif;font-size:28px;letter-spacing:.06em;line-height:1}
+.brand small{display:block;font-family:Outfit,sans-serif;font-size:10px;opacity:.55;letter-spacing:.02em;margin-top:2px;font-weight:500}
+.g{font-size:10px;text-transform:uppercase;letter-spacing:.12em;opacity:.4;padding:12px 10px 6px}
+.nav{
+  width:100%;border:0;background:0;color:#c9d7f0;text-align:left;padding:9px 10px;border-radius:10px;
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px;display:flex;gap:8px;align-items:center;
+}
+.nav:hover{background:rgba(255,255,255,.07)}
+.nav.on{background:linear-gradient(90deg,#c62828,#e6a23c);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(198,40,40,.35)}
+.nav .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:10px;font-weight:800}
+.nav.on .n{background:rgba(0,0,0,.2)}
+
+.main{padding:26px 28px;overflow-y:auto}
+.kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(198,40,40,.2)}
+.main h1{font-family:"Bebas Neue",sans-serif;font-size:42px;letter-spacing:.04em;color:#0b1f45;line-height:1}
+.lead{color:#475569;margin:8px 0 14px;max-width:520px;line-height:1.55;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--navy)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 10px 30px rgba(11,31,69,.05)}
+.panel h3{font-size:14px;margin-bottom:8px}
+.panel ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.7}
+.tip{background:linear-gradient(90deg,#fff1f0,#fff);border:1px solid #f5c2c0;border-radius:12px;padding:12px 14px;font-size:12px;color:#7f1d1d;line-height:1.5}
+
+.preview{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05));
+  border-left:1px solid rgba(255,255,255,.4);position:relative;
+}
+.preview::before{
+  content:"";position:absolute;inset:auto 10% 8% 10%;height:40px;
+  background:radial-gradient(ellipse,rgba(11,31,69,.35),transparent 70%);filter:blur(8px);pointer-events:none;
+}
+.phone{
+  width:340px;height:700px;border-radius:42px;padding:12px;position:relative;z-index:1;
+  background:linear-gradient(160deg,#1c2333,#070b14 55%,#1c2333);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 70px rgba(7,15,34,.45);
+}
+.notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:108px;height:24px;background:#070b14;border-radius:0 0 16px 16px;z-index:5}
+.screen{height:100%;border-radius:32px;overflow:hidden;background:#0b1220;position:relative;display:flex;flex-direction:column}
+#app{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.plabel{font-size:12px;font-weight:700;color:#334155;letter-spacing:.04em;text-transform:uppercase}
+.toast{
+  position:absolute;left:14px;right:14px;bottom:78px;z-index:40;
+  background:rgba(15,23,42,.94);color:#fff;padding:12px 14px;border-radius:14px;
+  font-size:13px;font-weight:600;transform:translateY(120%);opacity:0;transition:.28s ease;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ===== APP UI ===== */
+.sb{height:38px;padding:14px 16px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--ink);flex-shrink:0;background:transparent}
+.sb.light{color:#fff}
+.sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sc::-webkit-scrollbar{width:0}
+.pad{padding:0 14px 18px}
+.bnav{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 4px 18px;
+  background:rgba(255,255,255,.96);border-top:1px solid var(--line);flex-shrink:0;backdrop-filter:blur(10px);
+}
+.bnav button{
+  border:0;background:0;font:inherit;font-size:10px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.bnav button .ic{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-size:13px;background:#f1f5f9}
+.bnav button.on{color:var(--navy)}
+.bnav button.on .ic{background:linear-gradient(135deg,#c62828,#e6a23c);color:#fff;box-shadow:0 6px 14px rgba(198,40,40,.3)}
+
+.hero{
+  margin:0 -14px 14px;padding:18px 16px 20px;color:#fff;position:relative;overflow:hidden;
+  background:
+    linear-gradient(135deg,rgba(198,40,40,.92),rgba(11,31,69,.95)),
+    repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,.03) 10px,rgba(255,255,255,.03) 20px);
+}
+.hero::after{
+  content:"";position:absolute;right:-30px;top:-20px;width:160px;height:160px;border-radius:50%;
+  border:18px solid rgba(245,199,106,.18);pointer-events:none;
+}
+.hero .eye{font-size:11px;font-weight:800;letter-spacing:.14em;opacity:.8;text-transform:uppercase}
+.hero h2{font-family:"Bebas Neue",sans-serif;font-size:34px;letter-spacing:.04em;line-height:1;margin:4px 0 6px;position:relative;z-index:1}
+.hero p{font-size:12px;opacity:.85;position:relative;z-index:1;max-width:85%}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px}
+.hdr h2{font-family:"Bebas Neue",sans-serif;font-size:28px;letter-spacing:.04em;line-height:1}
+.back{
+  width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;cursor:pointer;font-weight:800;color:var(--navy);flex-shrink:0;
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.stat{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;
+  box-shadow:0 6px 16px rgba(15,23,42,.04);
+}
+.stat b{display:block;font-family:Rajdhani,sans-serif;font-size:20px;font-weight:700;color:var(--navy);line-height:1}
+.stat span{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;
+  box-shadow:0 8px 20px rgba(15,23,42,.04);cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.card:active{transform:scale(.985)}
+.card.static{cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{
+  display:block;width:100%;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:800;font-size:14px;
+  cursor:pointer;text-align:center;letter-spacing:.02em;
+}
+.btn:active{transform:scale(.98)}
+.btn-p{background:linear-gradient(135deg,#0b1f45,#1e56b0);color:#fff;box-shadow:0 10px 22px rgba(11,31,69,.3)}
+.btn-r{background:linear-gradient(135deg,#c62828,#e53935);color:#fff;box-shadow:0 10px 22px rgba(198,40,40,.32)}
+.btn-g{background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204;box-shadow:0 10px 22px rgba(201,133,31,.32)}
+.btn-o{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn-sm{width:auto;padding:8px 12px;font-size:12px;display:inline-block}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field input,.field select{
+  width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:13px;background:#fff;
+}
+.fchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.fchips::-webkit-scrollbar{height:0}
+.fchip{
+  flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;
+  font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;
+}
+.fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 36px;font:inherit;font-size:13px}
+.search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+
+.li{
+  display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:11px;margin-bottom:9px;cursor:pointer;
+  box-shadow:0 6px 16px rgba(15,23,42,.04);
+}
+.li:active{transform:scale(.985)}
+.li .av{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0;
+  background:linear-gradient(145deg,#0b1f45,#1e56b0);
+}
+.li .av.g{background:linear-gradient(145deg,#c9851f,#f5c76a);color:#1a1204}
+.li .av.r{background:linear-gradient(145deg,#c62828,#e53935)}
+.li .m{flex:1;min-width:0}
+.li .m b{display:block;font-size:13.5px}
+.li .m small{color:var(--muted);font-size:11px}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+.b-ok{background:#d1fae5;color:var(--ok)}
+.b-warn{background:#ffedd5;color:var(--warn)}
+.b-info{background:#dbeafe;color:var(--blue)}
+.b-mute{background:#f1f5f9;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;background:#eef2ff;color:#1e3a8a}
+.chev{color:#94a3b8;font-size:18px}
+
+.feat{
+  border-radius:18px;overflow:hidden;margin-bottom:10px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;box-shadow:0 12px 28px rgba(11,31,69,.1);
+}
+.feat .top{
+  padding:14px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0b1f45,#1e56b0 55%,#c62828);
+}
+.feat .top::after{content:"";position:absolute;right:-20px;top:-30px;width:110px;height:110px;border:14px solid rgba(245,199,106,.2);border-radius:50%}
+.feat .bot{padding:11px 14px}
+.feat .eye{font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.8}
+.feat h3{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.03em;margin:2px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+.tile{
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;
+  box-shadow:0 6px 16px rgba(15,23,42,.04);
+}
+.tile .t{width:40px;height:40px;border-radius:12px;margin:0 auto 8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.tile b{display:block;font-size:13px}
+.tile small{color:var(--muted);font-size:10px}
+.roles{display:grid;gap:10px}
+.role{
+  display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);
+  cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,.05);
+}
+.role:active{transform:scale(.98)}
+.role .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
+.role b{display:block;font-size:15px}
+.role small{color:var(--muted);font-size:12px}
+.splash{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
+  background:
+    linear-gradient(160deg,#070f22 0%,#0b1f45 45%,#c62828 120%),
+    repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,255,255,.02) 18px 19px);
+  position:relative;overflow:hidden;cursor:pointer;
+}
+.splash::before{
+  content:"";position:absolute;width:280px;height:280px;border-radius:50%;border:22px solid rgba(245,199,106,.12);
+  top:18%;left:50%;transform:translateX(-50%);
+}
+.splash .ring{
+  width:92px;height:92px;border-radius:50%;border:3px solid var(--gold2);margin-bottom:16px;position:relative;z-index:1;
+  background:radial-gradient(circle at 35% 30%,#ffd28a,#e67e22 38%,#c62828 58%,#0b1f45 82%);
+  box-shadow:0 16px 40px rgba(0,0,0,.35);animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.splash h1{font-family:"Bebas Neue",sans-serif;font-size:54px;letter-spacing:.08em;position:relative;z-index:1}
+.splash p{opacity:.75;font-size:13px;margin-top:4px;position:relative;z-index:1}
+.splash .go{margin-top:28px;font-size:12px;font-weight:700;letter-spacing:.16em;opacity:.7;position:relative;z-index:1;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.idbox{background:linear-gradient(165deg,#fff,#eef2ff);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.idbox .ph{width:78px;height:94px;margin:10px auto;border-radius:12px;background:linear-gradient(180deg,#94a3b8,#64748b)}
+.otp{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.otp input{width:46px;height:52px;text-align:center;font-size:20px;font-weight:800;border:1px solid var(--line);border-radius:12px}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.success{
+  text-align:center;padding:40px 16px;
+}
+.success .big{
+  width:78px;height:78px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#059669,#34d399);color:#fff;font-size:34px;font-weight:800;
+  box-shadow:0 14px 30px rgba(5,150,105,.35);
+}
+@media(max-width:980px){.shell{grid-template-columns:220px 1fr}.preview{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo-row">
+      <div class="logo-mark"></div>
+      <div><div class="brand">RTUID<small>Sports interactive prototype</small></div></div>
+    </div>
+    <div class="g">Common</div>
+    <button class="nav" data-s="splash"><span class="n">01</span>Splash</button>
+    <button class="nav" data-s="role"><span class="n">02</span>Role Select</button>
+    <button class="nav" data-s="login"><span class="n">03</span>Login</button>
+    <button class="nav" data-s="otp"><span class="n">04</span>OTP</button>
+    <div class="g">Athlete</div>
+    <button class="nav" data-s="ath-dash"><span class="n">05</span>Dashboard</button>
+    <button class="nav" data-s="ath-profile"><span class="n">06</span>Profile</button>
+    <button class="nav" data-s="ath-id"><span class="n">07</span>ID Card</button>
+    <button class="nav" data-s="ath-tournaments"><span class="n">08</span>Tournaments</button>
+    <button class="nav" data-s="ath-apply"><span class="n">09</span>Apply + Pay</button>
+    <button class="nav" data-s="ath-apps"><span class="n">10</span>Applications</button>
+    <button class="nav" data-s="ath-notify"><span class="n">11</span>Notifications</button>
+    <div class="g">Coach</div>
+    <button class="nav" data-s="coach-dash"><span class="n">12</span>Dashboard</button>
+    <button class="nav" data-s="coach-athletes"><span class="n">13</span>My Athletes</button>
+    <button class="nav" data-s="coach-add"><span class="n">14</span>Add Athlete</button>
+    <button class="nav" data-s="coach-apply"><span class="n">15</span>Apply</button>
+    <button class="nav" data-s="coach-cert"><span class="n">16</span>Certificates</button>
+    <button class="nav" data-s="coach-id"><span class="n">17</span>Coach ID</button>
+    <div class="g">Referee</div>
+    <button class="nav" data-s="ref-dash"><span class="n">18</span>Dashboard</button>
+    <button class="nav" data-s="ref-cert"><span class="n">19</span>Certificates</button>
+    <button class="nav" data-s="ref-athletes"><span class="n">20</span>Athletes</button>
+    <button class="nav" data-s="ref-apply"><span class="n">21</span>Apply</button>
+    <div class="g">Sub Admin / DO</div>
+    <button class="nav" data-s="sa-dash"><span class="n">22</span>Dashboard</button>
+    <button class="nav" data-s="sa-verify"><span class="n">23</span>Verify</button>
+    <button class="nav" data-s="sa-coaches"><span class="n">24</span>Coaches</button>
+    <button class="nav" data-s="sa-refs"><span class="n">25</span>Referees</button>
+    <button class="nav" data-s="sa-tournaments"><span class="n">26</span>Tournaments</button>
+    <button class="nav" data-s="sa-draw"><span class="n">27</span>Draw Sheet</button>
+    <a href="app.html" style="display:block;margin:10px 8px 0;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,#c62828,#e6a23c);color:#fff;text-decoration:none;font-size:12px;font-weight:700;text-align:center">New attractive 4-role app →</a>
+    <a href="do.html" style="display:block;margin:6px 8px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:12px;font-weight:700;text-align:center">DO full screens (35) →</a>
+  </aside>
+
+  <main class="main">
+    <div class="kicker"><i></i> Clickable sports prototype</div>
+    <h1 id="t">Splash</h1>
+    <p class="lead" id="d">Phone ke andar har button / card / bottom nav kaam karta hai.</p>
+    <div class="meta">
+      <span><b>Flutter</b> target</span>
+      <span><b>4 roles</b></span>
+      <span><b>Full clicks</b> live</span>
+    </div>
+    <div class="panel">
+      <h3 id="h">Is screen par try karo</h3>
+      <ul id="p"></ul>
+    </div>
+    <div class="tip">Phone ke andar tap karo — Splash → Role → Login → OTP → Dashboard. Bottom tabs, Apply, Pay, Verify, Download — sab interactive. Left menu se bhi jump kar sakte ho.</div>
+  </main>
+
+  <aside class="preview">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div id="app"></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <div class="plabel" id="lab">01 · Splash</div>
+  </aside>
+</div>
+
+<script>
+const INFO = {
+  splash:{t:"Splash",d:"Arena-style brand open — tap to continue.",h:"Try",p:["Tap anywhere → Role select"],lab:"01 · Splash"},
+  role:{t:"Role Select",d:"Athlete / Coach / Referee / Sub Admin — ek tap se role lock.",h:"Try",p:["Koi bhi role card tap karo","Login pe jaayega"],lab:"02 · Role"},
+  login:{t:"Login",d:"Mobile + password sports login.",h:"Try",p:["Login / Send OTP buttons kaam karte hain"],lab:"03 · Login"},
+  otp:{t:"OTP Verify",d:"6-digit OTP flow.",h:"Try",p:["Verify → role dashboard"],lab:"04 · OTP"},
+  "ath-dash":{t:"Athlete Home",d:"Fight-ready dashboard with quick arena actions.",h:"Try",p:["Tiles / cards / bottom nav clickable"],lab:"05 · Athlete Dash"},
+  "ath-profile":{t:"Athlete Profile",d:"Profile + edit.",h:"Try",p:["Edit save toast","Back / bottom nav"],lab:"06 · Profile"},
+  "ath-id":{t:"Athlete ID",d:"Digital sports ID.",h:"Try",p:["Download / Share toast"],lab:"07 · ID"},
+  "ath-tournaments":{t:"Tournaments",d:"Arena event listing — featured + filters.",h:"Try",p:["Chips filter","Card → Apply"],lab:"08 · Tournaments"},
+  "ath-apply":{t:"Apply + Pay",d:"Entry fee + Razorpay success.",h:"Try",p:["Pay button → success"],lab:"09 · Apply"},
+  "ath-pay-ok":{t:"Payment Success",d:"Razorpay success confirmation.",h:"Try",p:["View applications","Home"],lab:"09b · Paid"},
+  "ath-apps":{t:"Applications",d:"Pending / Approved tracker.",h:"Try",p:["Row tap toast"],lab:"10 · Apps"},
+  "ath-notify":{t:"Notifications",d:"Inbox with deep links.",h:"Try",p:["Notification → related screen"],lab:"11 · Notify"},
+  "coach-dash":{t:"Coach Home",d:"Roster command center.",h:"Try",p:["Athletes / Apply / Certs"],lab:"12 · Coach Dash"},
+  "coach-athletes":{t:"My Athletes",d:"Roster list + add.",h:"Try",p:["+ Add","Row tap"],lab:"13 · Athletes"},
+  "coach-add":{t:"Add Athlete",d:"Registration form.",h:"Try",p:["Save → roster"],lab:"14 · Add"},
+  "coach-apply":{t:"Coach Apply",d:"Multi-select athletes submit.",h:"Try",p:["Checkboxes + Submit"],lab:"15 · Apply"},
+  "coach-cert":{t:"Coach Certs",d:"Template 2 merit list.",h:"Try",p:["Download toast"],lab:"16 · Certs"},
+  "coach-id":{t:"Coach ID",d:"Coach digital ID.",h:"Try",p:["Download / Share"],lab:"17 · ID"},
+  "ref-dash":{t:"Referee Home",d:"Template 1 + linked athletes.",h:"Try",p:["Tiles clickable"],lab:"18 · Ref Dash"},
+  "ref-cert":{t:"Ref Certificates",d:"White Template 1 certs.",h:"Try",p:["Download"],lab:"19 · Certs"},
+  "ref-athletes":{t:"Linked Athletes",d:"Referee athlete list.",h:"Try",p:["+ Add / rows"],lab:"20 · Athletes"},
+  "ref-apply":{t:"Ref Apply",d:"Submit linked athletes.",h:"Try",p:["Submit toast"],lab:"21 · Apply"},
+  "sa-dash":{t:"Sub Admin Home",d:"District control deck.",h:"Try",p:["Verify / Manage / Draw"],lab:"22 · SA Dash"},
+  "sa-verify":{t:"Verify Athletes",d:"Approve / reject queue.",h:"Try",p:["Verify / Reject buttons"],lab:"23 · Verify"},
+  "sa-coaches":{t:"Manage Coaches",d:"District coaches CRUD list.",h:"Try",p:["Row → Coach detail"],lab:"24 · Coaches"},
+  "sa-refs":{t:"Manage Referees",d:"Referees list.",h:"Try",p:["Row → Referee detail"],lab:"25 · Refs"},
+  "sa-tournaments":{t:"SA Tournaments",d:"District events + apps.",h:"Try",p:["Row → Event detail"],lab:"26 · Events"},
+  "sa-draw":{t:"Draw Sheet",d:"Category bracket export.",h:"Try",p:["Export toast"],lab:"27 · Draw"},
+  "detail-person":{t:"Detail",d:"Full profile detail — edit / status / actions.",h:"Try",p:["Edit","Call","Back"],lab:"Detail · Person"},
+  "detail-app":{t:"Application Detail",d:"Application status + invoice actions.",h:"Try",p:["Invoice","Back"],lab:"Detail · Application"},
+  "detail-event":{t:"Event Detail",d:"Tournament manage + applications.",h:"Try",p:["Apps list","Close event"],lab:"Detail · Event"},
+  "sa-coach-add":{t:"Add Coach",d:"Register district coach.",h:"Try",p:["Save → list"],lab:"24b · Add Coach"},
+  "sa-ref-add":{t:"Add Referee",d:"Register district referee.",h:"Try",p:["Save → list"],lab:"25b · Add Ref"}
+};
+
+let role = "athlete";
+let screen = "splash";
+let selectedEvent = "State Open Jaipur 2026";
+let filter = "All";
+let detail = { type:"coach", name:"Suresh Yadav", av:"SY", meta:"Jaipur · Active", status:"Active", phone:"9876501234", extra:{} };
+const history = [];
+
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove("show"), 1800);
+}
+
+function go(id, push=true){
+  if(push && screen && screen !== id) history.push(screen);
+  screen = id;
+  const info = Object.assign({}, INFO[id] || {t:id,d:"",h:"",p:[],lab:id});
+  if(id==="detail-person"){
+    info.t = detail.name;
+    info.d = `${detail.type} detail — status, contact, actions.`;
+    info.lab = `Detail · ${detail.av}`;
+  } else if(id==="detail-app"){
+    info.t = detail.name;
+    info.lab = "Detail · App";
+  } else if(id==="detail-event"){
+    info.t = detail.name;
+    info.lab = "Detail · Event";
+  }
+  document.getElementById("t").textContent = info.t;
+  document.getElementById("d").textContent = info.d;
+  document.getElementById("h").textContent = info.h;
+  document.getElementById("p").innerHTML = (info.p||[]).map(x=>`<li>${x}</li>`).join("");
+  document.getElementById("lab").textContent = info.lab;
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on", n.dataset.s===id));
+  render();
+}
+
+function back(){
+  const prev = history.pop();
+  if(prev) go(prev, false);
+  else go(roleHome(), false);
+}
+
+function roleHome(){
+  return ({athlete:"ath-dash",coach:"coach-dash",referee:"ref-dash",subadmin:"sa-dash"})[role] || "ath-dash";
+}
+
+function sb(light){
+  return `<div class="sb${light?" light":""}"><span>9:41</span><span>5G ■■■</span></div>`;
+}
+
+function bnav(active){
+  const map = {
+    athlete:[
+      ["Home","⌂","ath-dash"],["Events","⚔","ath-tournaments"],["Apps","☰","ath-apps"],["More","☰","ath-profile"]
+    ],
+    coach:[
+      ["Home","⌂","coach-dash"],["Athletes","👥","coach-athletes"],["Apply","⚔","coach-apply"],["More","☰","coach-id"]
+    ],
+    referee:[
+      ["Home","⌂","ref-dash"],["Athletes","👥","ref-athletes"],["Certs","📜","ref-cert"],["More","☰","ref-apply"]
+    ],
+    subadmin:[
+      ["Home","⌂","sa-dash"],["Verify","✓","sa-verify"],["Events","⚔","sa-tournaments"],["Draw","▦","sa-draw"]
+    ]
+  };
+  const items = map[role] || map.athlete;
+  return `<div class="bnav">${items.map(([l,ic,s])=>`
+    <button class="${s===active?"on":""}" data-go="${s}"><span class="ic">${ic}</span>${l}</button>
+  `).join("")}</div>`;
+}
+
+function hdr(title, backBtn=true, right=""){
+  return `<div class="hdr">${backBtn?`<button class="back" data-back>‹</button>`:""}<h2 style="flex:1">${title}</h2>${right}</div>`;
+}
+
+const views = {
+  splash(){
+    return `<div class="splash" data-go="role">
+      <div class="ring"></div>
+      <h1>RTUID</h1>
+      <p>Rajasthan Taekwondo UID</p>
+      <div class="go">TAP TO ENTER ▸</div>
+    </div>`;
+  },
+  role(){
+    return `${sb()}
+    <div class="sc pad">
+      <div class="hero" style="border-radius:18px;margin:8px 0 14px">
+        <div class="eye">Choose your corner</div>
+        <h2>SELECT ROLE</h2>
+        <p>Ek app · Athlete, Coach, Referee, Sub Admin</p>
+      </div>
+      <div class="roles">
+        <div class="role" data-role="athlete"><div class="ic" style="background:linear-gradient(135deg,#c62828,#e53935)">AT</div><div><b>Athlete</b><small>Events · Apply · ID Card</small></div></div>
+        <div class="role" data-role="coach"><div class="ic" style="background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204">CO</div><div><b>Coach</b><small>Roster · Apply · Certs</small></div></div>
+        <div class="role" data-role="referee"><div class="ic" style="background:linear-gradient(135deg,#0b1f45,#1e56b0)">RF</div><div><b>Referee</b><small>Template 1 · Athletes</small></div></div>
+        <div class="role" data-role="subadmin"><div class="ic" style="background:linear-gradient(135deg,#334155,#64748b)">SA</div><div><b>Sub Admin</b><small>Verify · Draw · Manage</small></div></div>
+      </div>
+    </div>`;
+  },
+  login(){
+    const names={athlete:"Athlete",coach:"Coach",referee:"Referee",subadmin:"Sub Admin"};
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Login")}
+      <div class="card static" style="background:linear-gradient(135deg,#0b1f45,#c62828);color:#fff;border:0">
+        <div class="eye" style="font-size:10px;letter-spacing:.12em;opacity:.8;font-weight:800">RTUID ARENA</div>
+        <b style="font-family:Bebas Neue,sans-serif;font-size:26px;letter-spacing:.04em">${names[role]} Login</b>
+      </div>
+      <div class="field"><label>Mobile</label><input value="9876543210" /></div>
+      <div class="field"><label>Password</label><input type="password" value="••••••••" /></div>
+      <button class="btn btn-r" data-go="${roleHome()}">Login</button>
+      <button class="btn btn-o" style="margin-top:8px" data-go="otp">Send OTP</button>
+      <p style="text-align:center;margin-top:12px;font-size:12px;color:#64748b"><span data-go="role" style="color:#0b1f45;font-weight:700;cursor:pointer">Change role</span></p>
+    </div>`;
+  },
+  otp(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Verify OTP")}
+      <p style="font-size:13px;color:#64748b;margin-bottom:8px">OTP sent to +91 98765 43210</p>
+      <div class="otp">
+        <input maxlength="1" value="4" /><input maxlength="1" value="8" /><input maxlength="1" value="2" />
+        <input maxlength="1" value="0" /><input maxlength="1" value="6" /><input maxlength="1" value="1" />
+      </div>
+      <button class="btn btn-p" data-go="${roleHome()}">Verify & Continue</button>
+      <p style="text-align:center;margin-top:12px;font-size:12px;color:#64748b">Resend in <b style="color:#c62828">0:28</b></p>
+    </div>`;
+  },
+  "ath-dash"(){
+    return `${sb()}
+    <div class="sc">
+      <div class="hero">
+        <div class="eye">Athlete arena</div>
+        <h2>READY, ROHITASH</h2>
+        <p>U-54 · Jaipur · Next fight window open</p>
+      </div>
+      <div class="pad">
+        <div class="stats">
+          <div class="stat"><b>2</b><span>Applied</span></div>
+          <div class="stat"><b>1</b><span>OK</span></div>
+          <div class="stat"><b>₹500</b><span>Paid</span></div>
+          <div class="stat"><b>ID</b><span>Live</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile" data-go="ath-tournaments"><div class="t" style="background:linear-gradient(135deg,#c62828,#e53935)">⚔</div><b>Tournaments</b><small>Find events</small></div>
+          <div class="tile" data-go="ath-apply"><div class="t" style="background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204">₹</div><b>Apply + Pay</b><small>Entry fee</small></div>
+          <div class="tile" data-go="ath-id"><div class="t" style="background:linear-gradient(135deg,#0b1f45,#1e56b0)">ID</div><b>ID Card</b><small>Download</small></div>
+          <div class="tile" data-go="ath-notify"><div class="t" style="background:linear-gradient(135deg,#334155,#64748b)">🔔</div><b>Alerts</b><small>3 new</small></div>
+        </div>
+        <div style="margin:14px 0 8px;font-size:12px;font-weight:800;color:#64748b;letter-spacing:.08em">NEARBY EVENTS</div>
+        <div class="feat" data-go="ath-apply">
+          <div class="top"><div class="eye">State level</div><h3>STATE OPEN 2026</h3><div style="font-size:12px;opacity:.85">Jaipur · 12–14 Apr</div></div>
+          <div class="bot row"><span class="badge b-ok">Open</span><b style="color:#0b1f45;font-size:13px">₹500 · Apply ›</b></div>
+        </div>
+      </div>
+    </div>
+    ${bnav("ath-dash")}`;
+  },
+  "ath-profile"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Profile",false)}
+      <div class="card static" style="text-align:center">
+        <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 8px;background:radial-gradient(circle at 35% 30%,#ffd28a,#c62828 55%,#0b1f45);border:3px solid #f5c76a"></div>
+        <b style="font-size:16px">Rohitash Kumar</b>
+        <div style="font-size:12px;color:#64748b;margin-top:2px">RTU-A-1021 · U-54</div>
+      </div>
+      ${[["Weight","U-54"],["District","Jaipur"],["Coach","Suresh Yadav"],["Mobile","9876543210"]].map(([l,v])=>`
+        <div class="card static row"><span style="font-size:12px;color:#64748b">${l}</span><b style="font-size:13px">${v}</b></div>
+      `).join("")}
+      <button class="btn btn-p" data-act="saved">Save changes</button>
+      <button class="btn btn-o" style="margin-top:8px" data-go="ath-id">View ID Card</button>
+    </div>
+    ${bnav("ath-profile")}`;
+  },
+  "ath-id"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("ID Card")}
+      <div class="idbox">
+        <div style="font-size:10px;font-weight:800;color:#c62828;letter-spacing:.14em">ATHLETE ID CARD</div>
+        <div class="ph"></div>
+        <b style="font-size:16px">Rohitash Kumar</b>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">U-54 · Jaipur · Active</div>
+        <div style="margin-top:12px;height:34px;border-radius:6px;background:repeating-linear-gradient(90deg,#0f172a 0 2px,#fff 2px 3px);opacity:.35"></div>
+      </div>
+      <button class="btn btn-p" style="margin-top:12px" data-act="dl">Download</button>
+      <button class="btn btn-o" style="margin-top:8px" data-act="share">Share</button>
+    </div>
+    ${bnav("ath-profile")}`;
+  },
+  "ath-tournaments"(){
+    const events=[
+      {id:"so",title:"State Open 2026",meta:"Jaipur · Kyorugi",tags:["12–14 Apr","U-54"],status:"Open",feat:true},
+      {id:"dm",title:"District Meet",meta:"Ajmer · 02 May",tags:["U-58","District"],status:"Open"},
+      {id:"nc",title:"National Camp",meta:"Delhi · Invite",tags:["Closed"],status:"Closed"}
+    ].filter(e=>filter==="All"||(filter==="Open"&&e.status==="Open")||(filter==="Closed"&&e.status==="Closed")||filter==="Nearby"||filter==="My weight");
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Tournaments",true,`<span class="badge b-info">U-54</span>`)}
+      <div class="search"><input placeholder="Search tournaments..." /></div>
+      <div class="fchips">
+        ${["All","Open","Nearby","My weight"].map(c=>`<span class="fchip${filter===c?" on":""}" data-filter="${c}">${c}</span>`).join("")}
+      </div>
+      ${events.map((e,i)=>{
+        if(e.feat && filter!=="Closed"){
+          return `<div class="feat" data-go="ath-apply" data-event="${e.title}">
+            <div class="top"><div class="eye">State level</div><h3>${e.title.toUpperCase()}</h3><div style="font-size:12px;opacity:.85">${e.meta}</div></div>
+            <div class="bot">
+              <div class="tags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join("")}<span class="badge b-ok">${e.status}</span></div>
+              <div class="row" style="margin-top:10px;padding-top:8px;border-top:1px dashed #e2e8f0"><span style="font-size:11px;color:#64748b">Entry fee</span><b style="color:#0b1f45">₹500 · Apply ›</b></div>
+            </div>
+          </div>`;
+        }
+        return `<div class="li" data-go="${e.status==="Open"?"ath-apply":"ath-tournaments"}" data-event="${e.title}" data-act="${e.status==="Closed"?"closed":""}">
+          <div class="av${i%2?" g":""}">${e.title.slice(0,2).toUpperCase()}</div>
+          <div class="m"><b>${e.title}</b><small>${e.meta}</small>
+            <div class="tags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+          </div>
+          <span class="badge ${e.status==="Open"?"b-ok":"b-mute"}">${e.status}</span>
+          <span class="chev">›</span>
+        </div>`;
+      }).join("")}
+    </div>
+    ${bnav("ath-tournaments")}`;
+  },
+  "ath-apply"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Apply + Pay")}
+      <div class="feat" style="cursor:default">
+        <div class="top"><div class="eye">Selected event</div><h3>${selectedEvent.toUpperCase()}</h3><div style="font-size:12px;opacity:.85">Kyorugi · U-54 · 12–14 Apr</div></div>
+        <div class="bot row"><span style="font-size:13px">Entry fee</span><b style="font-size:18px;color:#0b1f45">₹500</b></div>
+      </div>
+      <div class="field"><label>Weight category</label><select><option>U-54</option><option>U-58</option></select></div>
+      <button class="btn btn-g" data-go="ath-pay-ok">Pay with Razorpay</button>
+      <button class="btn btn-o" style="margin-top:8px" data-go="ath-tournaments">Back to list</button>
+    </div>
+    ${bnav("ath-tournaments")}`;
+  },
+  "ath-pay-ok"(){
+    return `${sb()}
+    <div class="sc pad">
+      <div class="success">
+        <div class="big">✓</div>
+        <h2 style="font-family:Bebas Neue,sans-serif;font-size:34px;letter-spacing:.04em">PAYMENT DONE</h2>
+        <p style="color:#64748b;font-size:13px;margin-top:6px">${selectedEvent}<br>Receipt #RTU-8891</p>
+      </div>
+      <button class="btn btn-p" data-go="ath-apps">View applications</button>
+      <button class="btn btn-o" style="margin-top:8px" data-go="ath-dash">Home</button>
+    </div>`;
+  },
+  "ath-apps"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("My Applications",false)}
+      <div class="fchips">
+        <span class="fchip on">All</span><span class="fchip">Pending</span><span class="fchip">Approved</span>
+      </div>
+      <div class="li" data-act="app" data-name="State Open Jaipur" data-av="SO" data-meta="₹500 paid · 2h ago" data-status="Pending" data-fee="500" data-receipt="RTU-8891">
+        <div class="av r">SO</div><div class="m"><b>State Open Jaipur</b><small>₹500 paid · 2h ago</small></div><span class="badge b-warn">Pending</span><span class="chev">›</span>
+      </div>
+      <div class="li" data-act="app" data-name="District Meet" data-av="DM" data-meta="Approved · Invoice ready" data-status="Approved" data-fee="500" data-receipt="RTU-8740">
+        <div class="av g">DM</div><div class="m"><b>District Meet</b><small>Approved · Invoice ready</small></div><span class="badge b-ok">Approved</span><span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("ath-apps")}`;
+  },
+  "ath-notify"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Notifications",false)}
+      <div class="li" data-go="ath-apps"><div class="av" style="background:#059669">✓</div><div class="m"><b>Application approved</b><small>District Meet · 2h ago</small></div><span class="chev">›</span></div>
+      <div class="li" data-go="ath-apps"><div class="av g">₹</div><div class="m"><b>Payment success</b><small>Receipt #RTU-8891</small></div><span class="chev">›</span></div>
+      <div class="li" data-go="ath-tournaments"><div class="av">ℹ</div><div class="m"><b>New tournament</b><small>District Meet listed</small></div><span class="chev">›</span></div>
+    </div>
+    ${bnav("ath-dash")}`;
+  },
+  "coach-dash"(){
+    return `${sb()}
+    <div class="sc">
+      <div class="hero" style="background:linear-gradient(135deg,rgba(201,133,31,.95),rgba(11,31,69,.96))">
+        <div class="eye">Coach command</div>
+        <h2>SURESH YADAV</h2>
+        <p>48 athletes · Jaipur district</p>
+      </div>
+      <div class="pad">
+        <div class="stats">
+          <div class="stat"><b>48</b><span>Athletes</span></div>
+          <div class="stat"><b>6</b><span>Pending</span></div>
+          <div class="stat"><b>3</b><span>Certs</span></div>
+          <div class="stat"><b>12</b><span>Apps</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile" data-go="coach-athletes"><div class="t" style="background:linear-gradient(135deg,#c62828,#e53935)">👥</div><b>My Athletes</b><small>Roster</small></div>
+          <div class="tile" data-go="coach-add"><div class="t" style="background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204">+</div><b>Add Athlete</b><small>Register</small></div>
+          <div class="tile" data-go="coach-apply"><div class="t" style="background:linear-gradient(135deg,#0b1f45,#1e56b0)">⚔</div><b>Apply</b><small>Tournament</small></div>
+          <div class="tile" data-go="coach-cert"><div class="t" style="background:linear-gradient(135deg,#334155,#64748b)">📜</div><b>Certificates</b><small>Template 2</small></div>
+        </div>
+      </div>
+    </div>
+    ${bnav("coach-dash")}`;
+  },
+  "coach-athletes"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("My Athletes",true,`<button class="btn btn-r btn-sm" data-go="coach-add">+ Add</button>`)}
+      <div class="search"><input placeholder="Search athletes..." /></div>
+      <div class="fchips"><span class="fchip on">All</span><span class="fchip">Active</span><span class="fchip">Pending</span></div>
+      ${[
+        ["RK","Rohitash Kumar","U-54 · Active","Active","U-54","Jaipur","Suresh Yadav","RTU-A-1021","9876543210"],
+        ["AS","Aman Singh","U-58 · Pending","Pending","U-58","Jaipur","Suresh Yadav","RTU-A-1088","9876500001"],
+        ["PM","Priya Meena","U-49 · Active","Active","U-49","Jaipur","Suresh Yadav","RTU-A-1102","9876500002"]
+      ].map(([a,n,m,st,w,dist,coach,uid,ph],i)=>`
+        <div class="li" data-act="athlete" data-name="${n}" data-av="${a}" data-meta="${m}" data-status="${st}" data-type="athlete" data-weight="${w}" data-district="${dist}" data-coach="${coach}" data-uid="${uid}" data-phone="${ph}">
+          <div class="av${i===1?" g":""}">${a}</div><div class="m"><b>${n}</b><small>${m}</small></div>
+          <span class="badge ${st==="Active"?"b-ok":"b-warn"}">${st}</span><span class="chev">›</span>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("coach-athletes")}`;
+  },
+  "coach-add"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Add Athlete")}
+      <div class="field"><label>Full name</label><input placeholder="Athlete name" /></div>
+      <div class="field"><label>Mobile</label><input placeholder="10 digit mobile" /></div>
+      <div class="field"><label>Weight</label><select><option>U-54</option><option>U-58</option><option>U-63</option></select></div>
+      <div class="field"><label>District</label><input value="Jaipur" /></div>
+      <button class="btn btn-o" style="margin-bottom:8px" data-act="photo">Upload photo</button>
+      <button class="btn btn-r" data-act="save-athlete">Save athlete</button>
+    </div>`;
+  },
+  "coach-apply"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Apply Tournament")}
+      <div class="field"><label>Tournament</label><select><option>State Open Jaipur 2026</option><option>District Meet</option></select></div>
+      <div class="card static">
+        <label class="check"><input type="checkbox" checked /> Rohitash Kumar · U-54</label>
+        <label class="check"><input type="checkbox" checked /> Aman Singh · U-58</label>
+        <label class="check"><input type="checkbox" /> Priya Meena · U-49</label>
+      </div>
+      <button class="btn btn-p" data-act="submit-apps">Submit selected</button>
+    </div>
+    ${bnav("coach-apply")}`;
+  },
+  "coach-cert"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Merit Certificates",false)}
+      <div class="li" data-act="dl"><div class="av g">C1</div><div class="m"><b>Coach License Seminar 2026</b><small>Template 2 · Cream</small></div><span class="badge b-info">JPG</span></div>
+      <div class="li" data-act="dl"><div class="av">C2</div><div class="m"><b>State Refresher 2025</b><small>Template 2 · Download</small></div><span class="badge b-info">JPG</span></div>
+    </div>
+    ${bnav("coach-dash")}`;
+  },
+  "coach-id"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Coach ID",false)}
+      <div class="idbox">
+        <div style="font-size:10px;font-weight:800;color:#c9851f;letter-spacing:.14em">COACH ID CARD</div>
+        <div class="ph"></div>
+        <b style="font-size:16px">Suresh Yadav</b>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">Jaipur · Active</div>
+      </div>
+      <button class="btn btn-p" style="margin-top:12px" data-act="dl">Download</button>
+      <button class="btn btn-o" style="margin-top:8px" data-act="share">Share</button>
+    </div>
+    ${bnav("coach-id")}`;
+  },
+  "ref-dash"(){
+    return `${sb()}
+    <div class="sc">
+      <div class="hero">
+        <div class="eye">Referee deck</div>
+        <h2>BHANU PRATAP</h2>
+        <p>Template 1 white certs · Linked athletes</p>
+      </div>
+      <div class="pad">
+        <div class="stats">
+          <div class="stat"><b>22</b><span>Athletes</span></div>
+          <div class="stat"><b>4</b><span>Pending</span></div>
+          <div class="stat"><b>5</b><span>Certs</span></div>
+          <div class="stat"><b>8</b><span>Apps</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile" data-go="ref-cert"><div class="t" style="background:linear-gradient(135deg,#0b1f45,#1e56b0)">📜</div><b>Certificates</b><small>Template 1</small></div>
+          <div class="tile" data-go="ref-athletes"><div class="t" style="background:linear-gradient(135deg,#c62828,#e53935)">👥</div><b>Athletes</b><small>Linked</small></div>
+          <div class="tile" data-go="ref-apply"><div class="t" style="background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204">⚔</div><b>Apply</b><small>Submit</small></div>
+          <div class="tile" data-go="coach-id"><div class="t" style="background:linear-gradient(135deg,#334155,#64748b)">ID</div><b>ID Card</b><small>Download</small></div>
+        </div>
+      </div>
+    </div>
+    ${bnav("ref-dash")}`;
+  },
+  "ref-cert"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Merit Certificates",false)}
+      <div class="li" data-act="dl"><div class="av">R1</div><div class="m"><b>2nd State Referee Fresher</b><small>Template 1 · White</small></div><span class="badge b-info">JPG</span></div>
+      <div class="li" data-act="dl"><div class="av r">R2</div><div class="m"><b>Refresher Course 2026</b><small>Template 1 · Download</small></div><span class="badge b-info">JPG</span></div>
+    </div>
+    ${bnav("ref-cert")}`;
+  },
+  "ref-athletes"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Linked Athletes",true,`<button class="btn btn-r btn-sm" data-act="add">+ Add</button>`)}
+      <div class="li" data-act="athlete" data-name="Vikas Kumar" data-av="VK" data-meta="U-63 · Active" data-status="Active" data-type="athlete" data-weight="U-63" data-district="Jaipur" data-coach="Bhanu Pratap" data-uid="RTU-A-2201" data-phone="9876511111">
+        <div class="av">VK</div><div class="m"><b>Vikas Kumar</b><small>U-63 · Active</small></div><span class="badge b-ok">Active</span><span class="chev">›</span>
+      </div>
+      <div class="li" data-act="athlete" data-name="Neha Sharma" data-av="NS" data-meta="U-46 · Active" data-status="Active" data-type="athlete" data-weight="U-46" data-district="Jaipur" data-coach="Bhanu Pratap" data-uid="RTU-A-2202" data-phone="9876511112">
+        <div class="av g">NS</div><div class="m"><b>Neha Sharma</b><small>U-46 · Active</small></div><span class="badge b-ok">Active</span><span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("ref-athletes")}`;
+  },
+  "ref-apply"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Apply Tournament",false)}
+      <div class="field"><label>Tournament</label><select><option>State Open Jaipur 2026</option></select></div>
+      <div class="card static">
+        <label class="check"><input type="checkbox" checked /> Vikas Kumar</label>
+        <label class="check"><input type="checkbox" /> Neha Sharma</label>
+      </div>
+      <button class="btn btn-p" data-act="submit-apps">Submit</button>
+    </div>
+    ${bnav("ref-apply")}`;
+  },
+  "sa-dash"(){
+    return `${sb()}
+    <div class="sc">
+      <div class="hero" style="background:linear-gradient(135deg,#334155,#0b1f45 60%,#c62828)">
+        <div class="eye">District control</div>
+        <h2>JAIPUR ADMIN</h2>
+        <p>18 pending verifications waiting</p>
+      </div>
+      <div class="pad">
+        <div class="stats">
+          <div class="stat"><b>18</b><span>Pending</span></div>
+          <div class="stat"><b>210</b><span>Athletes</span></div>
+          <div class="stat"><b>34</b><span>Coaches</span></div>
+          <div class="stat"><b>19</b><span>Refs</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile" data-go="sa-verify"><div class="t" style="background:linear-gradient(135deg,#c62828,#e53935)">✓</div><b>Verify</b><small>18 waiting</small></div>
+          <div class="tile" data-go="sa-coaches"><div class="t" style="background:linear-gradient(135deg,#c9851f,#f5c76a);color:#1a1204">CO</div><b>Coaches</b><small>Manage</small></div>
+          <div class="tile" data-go="sa-tournaments"><div class="t" style="background:linear-gradient(135deg,#0b1f45,#1e56b0)">⚔</div><b>Events</b><small>District</small></div>
+          <div class="tile" data-go="sa-draw"><div class="t" style="background:linear-gradient(135deg,#334155,#64748b)">▦</div><b>Draw</b><small>Brackets</small></div>
+        </div>
+      </div>
+    </div>
+    ${bnav("sa-dash")}`;
+  },
+  "sa-verify"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Verify Athletes",false,`<span class="badge b-warn">18</span>`)}
+      <div class="card static">
+        <div class="row"><b>Aman Singh</b><span class="badge b-warn">Pending</span></div>
+        <small style="color:#64748b;font-size:12px">U-58 · Coach: Suresh · Docs OK</small>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-p" style="padding:10px" data-act="verify">Verify</button>
+          <button class="btn btn-o" style="padding:10px" data-act="reject">Reject</button>
+        </div>
+      </div>
+      <div class="card static">
+        <div class="row"><b>Pooja Rathore</b><span class="badge b-warn">Pending</span></div>
+        <small style="color:#64748b;font-size:12px">U-49 · Coach: Ravi</small>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-p" style="padding:10px" data-act="verify">Verify</button>
+          <button class="btn btn-o" style="padding:10px" data-act="reject">Reject</button>
+        </div>
+      </div>
+    </div>
+    ${bnav("sa-verify")}`;
+  },
+  "sa-coaches"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Coaches",true,`<button class="btn btn-r btn-sm" data-go="sa-coach-add">+ Add</button>`)}
+      <div class="search"><input placeholder="Search coaches..." /></div>
+      ${[
+        ["SY","Suresh Yadav","Jaipur · Active","Active","48","9876501234"],
+        ["RK","Ravi Kumar","Jaipur · Active","Active","22","9876501235"],
+        ["MJ","Meena Joshi","Jaipur · Inactive","Inactive","0","9876501236"]
+      ].map(([a,n,m,st,ath,ph],i)=>`
+        <div class="li" data-act="coach" data-name="${n}" data-av="${a}" data-meta="${m}" data-status="${st}" data-type="coach" data-district="Jaipur" data-athletes="${ath}" data-phone="${ph}" data-uid="RTU-C-${a}">
+          <div class="av${i?" g":" r"}">${a}</div><div class="m"><b>${n}</b><small>${m}</small></div>
+          <span class="badge ${st==="Active"?"b-ok":"b-mute"}">${st}</span><span class="chev">›</span>
+        </div>
+      `).join("")}
+    </div>
+    ${bnav("sa-dash")}`;
+  },
+  "sa-refs"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Referees",true,`<button class="btn btn-r btn-sm" data-go="sa-ref-add">+ Add</button>`)}
+      <div class="li" data-act="coach" data-name="Bhanu Pratap" data-av="BP" data-meta="Technical · Active" data-status="Active" data-type="referee" data-district="Jaipur" data-level="Technical" data-phone="9876522001" data-uid="RTU-R-BP">
+        <div class="av">BP</div><div class="m"><b>Bhanu Pratap</b><small>Technical · Active</small></div><span class="badge b-ok">Active</span><span class="chev">›</span>
+      </div>
+      <div class="li" data-act="coach" data-name="Shazad Khan" data-av="SK" data-meta="Active" data-status="Active" data-type="referee" data-district="Jaipur" data-level="State" data-phone="9876522002" data-uid="RTU-R-SK">
+        <div class="av g">SK</div><div class="m"><b>Shazad Khan</b><small>Active</small></div><span class="badge b-ok">Active</span><span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("sa-dash")}`;
+  },
+  "sa-tournaments"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Tournaments",false)}
+      <div class="feat" data-act="manage" data-name="State Open Jaipur" data-meta="120 applications" data-status="Live" data-apps="120">
+        <div class="top"><div class="eye">District event</div><h3>STATE OPEN JAIPUR</h3><div style="font-size:12px;opacity:.85">120 applications</div></div>
+        <div class="bot row"><span class="badge b-ok">Live</span><b style="color:#0b1f45;font-size:13px">Manage ›</b></div>
+      </div>
+      <div class="li" data-act="manage" data-name="District Meet" data-meta="44 apps · Manage" data-status="Live" data-apps="44">
+        <div class="av g">DM</div><div class="m"><b>District Meet</b><small>44 apps · Manage</small></div><span class="chev">›</span>
+      </div>
+    </div>
+    ${bnav("sa-tournaments")}`;
+  },
+  "sa-draw"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Draw Sheet",false)}
+      <div class="field"><label>Tournament</label><select><option>State Open Jaipur</option></select></div>
+      <div class="field"><label>Category</label><select><option>Male U-54</option><option>Male U-58</option></select></div>
+      <div class="card static" style="min-height:180px;display:grid;place-items:center;background:linear-gradient(180deg,#0b1f45,#1e56b0);color:#fff;border:0">
+        <div style="text-align:center">
+          <div style="font-family:Bebas Neue,sans-serif;font-size:28px;letter-spacing:.06em">BRACKET PREVIEW</div>
+          <div style="font-size:12px;opacity:.8;margin-top:4px">8 athletes · Single elimination</div>
+          <div style="margin-top:16px;display:grid;gap:6px;font-size:11px;opacity:.9">
+            <div>Rohitash ────┐</div>
+            <div>Aman ────────┴── Final</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-g" data-act="export">Export draw sheet</button>
+    </div>
+    ${bnav("sa-draw")}`;
+  },
+  "detail-person"(){
+    const d = detail;
+    const title = d.type==="coach"?"Coach Detail":d.type==="referee"?"Referee Detail":"Athlete Detail";
+    const accent = d.type==="coach"?"#c9851f":d.type==="referee"?"#1e56b0":"#c62828";
+    const rows = d.type==="athlete"
+      ? [["Weight", d.extra.weight||"U-54"],["District", d.extra.district||"Jaipur"],["Coach", d.extra.coach||"Suresh Yadav"],["IT-UID", d.extra.uid||"RTU-A-1021"],["Mobile", d.phone||"—"]]
+      : d.type==="referee"
+      ? [["Level", d.extra.level||"Technical"],["District", d.extra.district||"Jaipur"],["Mobile", d.phone||"—"],["Status", d.status]]
+      : [["District", d.extra.district||"Jaipur"],["Athletes", d.extra.athletes||"48"],["Mobile", d.phone||"—"],["Status", d.status]];
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr(title)}
+      <div class="hero" style="border-radius:18px;margin:0 0 12px;background:linear-gradient(135deg,${accent},#0b1f45)">
+        <div class="eye">${d.type.toUpperCase()}</div>
+        <div style="display:flex;gap:12px;align-items:center;position:relative;z-index:1;margin-top:8px">
+          <div style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:18px;background:rgba(255,255,255,.15);border:2px solid rgba(245,199,106,.5)">${d.av}</div>
+          <div>
+            <h2 style="font-size:28px;margin:0">${d.name}</h2>
+            <p style="margin:0">${d.meta}</p>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <span class="badge ${d.status==="Active"||d.status==="Approved"?"b-ok":d.status==="Pending"?"b-warn":"b-mute"}">${d.status}</span>
+        <span style="font-size:11px;color:#64748b;font-weight:700">ID · ${d.extra.uid||"RTU-"+d.av}</span>
+      </div>
+      ${rows.map(([l,v])=>`<div class="card static row"><span style="font-size:12px;color:#64748b">${l}</span><b style="font-size:13px">${v}</b></div>`).join("")}
+      <button class="btn btn-p" data-act="edit-detail">Edit details</button>
+      <button class="btn btn-o" style="margin-top:8px" data-act="call">Call ${d.phone||""}</button>
+      ${d.type==="athlete"?`<button class="btn btn-r" style="margin-top:8px" data-go="ath-id">View ID Card</button>`:""}
+      ${d.status==="Pending"?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" data-act="verify">Verify</button><button class="btn btn-o" data-act="reject">Reject</button></div>`:""}
+    </div>
+    ${bnav(roleHome())}`;
+  },
+  "detail-app"(){
+    const d = detail;
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Application")}
+      <div class="feat" style="cursor:default">
+        <div class="top"><div class="eye">Application</div><h3>${(d.name||"Event").toUpperCase()}</h3><div style="font-size:12px;opacity:.85">${d.meta||""}</div></div>
+        <div class="bot row"><span class="badge ${d.status==="Approved"?"b-ok":"b-warn"}">${d.status}</span><b style="color:#0b1f45">₹${d.extra.fee||500}</b></div>
+      </div>
+      ${[["Athlete", d.extra.athlete||"Rohitash Kumar"],["Category", d.extra.cat||"U-54"],["Receipt", d.extra.receipt||"RTU-8891"],["Paid on", d.extra.paid||"04 Dec 2026"]].map(([l,v])=>`
+        <div class="card static row"><span style="font-size:12px;color:#64748b">${l}</span><b style="font-size:13px">${v}</b></div>
+      `).join("")}
+      <button class="btn btn-p" data-act="invoice">Download invoice</button>
+      <button class="btn btn-o" style="margin-top:8px" data-back>Back to list</button>
+    </div>
+    ${bnav("ath-apps")}`;
+  },
+  "detail-event"(){
+    const d = detail;
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Event Detail")}
+      <div class="feat" style="cursor:default">
+        <div class="top"><div class="eye">District event</div><h3>${(d.name||"Tournament").toUpperCase()}</h3><div style="font-size:12px;opacity:.85">${d.meta||""}</div></div>
+        <div class="bot row"><span class="badge b-ok">${d.status||"Live"}</span><b style="color:#0b1f45">${d.extra.apps||0} apps</b></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${d.extra.apps||120}</b><span>Apps</span></div>
+        <div class="stat"><b>86</b><span>Paid</span></div>
+        <div class="stat"><b>18</b><span>Pending</span></div>
+        <div class="stat"><b>4</b><span>Cats</span></div>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#64748b;letter-spacing:.08em;margin:4px 0 8px">RECENT APPLICATIONS</div>
+      <div class="li" data-name="Rohitash Kumar" data-av="RK" data-meta="U-54 · Paid" data-status="Approved" data-type="athlete" data-act="athlete"><div class="av r">RK</div><div class="m"><b>Rohitash Kumar</b><small>U-54 · Paid</small></div><span class="badge b-ok">OK</span></div>
+      <div class="li" data-name="Aman Singh" data-av="AS" data-meta="U-58 · Pending" data-status="Pending" data-type="athlete" data-act="athlete"><div class="av g">AS</div><div class="m"><b>Aman Singh</b><small>U-58 · Pending</small></div><span class="badge b-warn">Pending</span></div>
+      <button class="btn btn-p" data-go="sa-draw">Open draw sheet</button>
+      <button class="btn btn-o" style="margin-top:8px" data-act="close-event">Close registrations</button>
+    </div>
+    ${bnav("sa-tournaments")}`;
+  },
+  "sa-coach-add"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Add Coach")}
+      <div class="field"><label>Full name</label><input placeholder="Coach name" /></div>
+      <div class="field"><label>Mobile</label><input placeholder="10 digit mobile" /></div>
+      <div class="field"><label>District</label><input value="Jaipur" /></div>
+      <button class="btn btn-r" data-act="save-coach">Save coach</button>
+    </div>`;
+  },
+  "sa-ref-add"(){
+    return `${sb()}
+    <div class="sc pad">
+      ${hdr("Add Referee")}
+      <div class="field"><label>Full name</label><input placeholder="Referee name" /></div>
+      <div class="field"><label>Mobile</label><input placeholder="10 digit mobile" /></div>
+      <div class="field"><label>Level</label><select><option>Technical</option><option>State</option></select></div>
+      <button class="btn btn-r" data-act="save-ref">Save referee</button>
+    </div>`;
+  }
+};
+
+function render(){
+  const fn = views[screen];
+  document.getElementById("app").innerHTML = fn ? fn() : `<div class="pad">${sb()}<p>Missing screen</p></div>`;
+}
+
+function fillDetailFromEl(el){
+  detail = {
+    type: el.dataset.type || "coach",
+    name: el.dataset.name || "Details",
+    av: el.dataset.av || "XX",
+    meta: el.dataset.meta || "",
+    status: el.dataset.status || "Active",
+    phone: el.dataset.phone || "",
+    extra: {
+      weight: el.dataset.weight,
+      district: el.dataset.district,
+      coach: el.dataset.coach,
+      uid: el.dataset.uid,
+      athletes: el.dataset.athletes,
+      level: el.dataset.level,
+      fee: el.dataset.fee,
+      receipt: el.dataset.receipt,
+      apps: el.dataset.apps,
+      athlete: "Rohitash Kumar",
+      cat: el.dataset.weight || "U-54",
+      paid: "04 Dec 2026"
+    }
+  };
+}
+
+document.getElementById("app").addEventListener("click", (e)=>{
+  const t = e.target.closest("[data-go],[data-back],[data-role],[data-act],[data-filter],[data-event]");
+  if(!t) return;
+  if(t.dataset.back !== undefined){ back(); return; }
+  if(t.dataset.role){
+    role = t.dataset.role;
+    toast(`Role: ${role}`);
+    go("login");
+    return;
+  }
+  if(t.dataset.filter){
+    filter = t.dataset.filter;
+    render();
+    return;
+  }
+  if(t.dataset.event) selectedEvent = t.dataset.event;
+  if(t.dataset.act){
+    const a = t.dataset.act;
+    if(a==="dl") toast("Download started…");
+    else if(a==="share") toast("Share sheet opened");
+    else if(a==="saved") toast("Profile saved");
+    else if(a==="photo") toast("Photo picker opened");
+    else if(a==="save-athlete"){ toast("Athlete saved"); go("coach-athletes"); }
+    else if(a==="save-coach"){ toast("Coach saved"); go("sa-coaches"); }
+    else if(a==="save-ref"){ toast("Referee saved"); go("sa-refs"); }
+    else if(a==="submit-apps") toast("Applications submitted");
+    else if(a==="verify"){ toast("Verified ✓"); if(screen==="detail-person"){ detail.status="Active"; render(); } }
+    else if(a==="reject"){ toast("Rejected"); if(screen==="detail-person"){ detail.status="Inactive"; render(); } }
+    else if(a==="add"){
+      if(screen==="sa-coaches") go("sa-coach-add");
+      else if(screen==="sa-refs") go("sa-ref-add");
+      else if(screen==="coach-athletes"||screen==="ref-athletes") go("coach-add");
+      else toast("Add form opened");
+    }
+    else if(a==="athlete"||a==="coach"){
+      fillDetailFromEl(t);
+      if(a==="coach" && !t.dataset.type) detail.type = "coach";
+      go("detail-person");
+      return;
+    }
+    else if(a==="app"){
+      fillDetailFromEl(t);
+      go("detail-app");
+      return;
+    }
+    else if(a==="manage"){
+      fillDetailFromEl(t);
+      detail.name = t.dataset.name || selectedEvent;
+      go("detail-event");
+      return;
+    }
+    else if(a==="edit-detail") toast("Edit mode — fields unlocked");
+    else if(a==="call") toast(`Calling ${detail.phone||"number"}…`);
+    else if(a==="invoice") toast("Invoice PDF downloading…");
+    else if(a==="close-event") toast("Registrations closed");
+    else if(a==="export") toast("Draw sheet exported");
+    else if(a==="closed") toast("Registration closed");
+    if(!t.dataset.go) return;
+  }
+  if(t.dataset.go) go(t.dataset.go);
+});
+
+document.querySelectorAll(".nav").forEach(n=>{
+  n.addEventListener("click", ()=>{
+    const id = n.dataset.s;
+    if(id.startsWith("ath")) role="athlete";
+    else if(id.startsWith("coach")) role="coach";
+    else if(id.startsWith("ref")) role="referee";
+    else if(id.startsWith("sa")) role="subadmin";
+    history.length = 0;
+    go(id, false);
+  });
+});
+
+go("splash", false);
+</script>
+</body>
+</html>
