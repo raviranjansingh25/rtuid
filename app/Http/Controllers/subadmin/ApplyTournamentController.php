@@ -373,7 +373,7 @@ class ApplyTournamentController extends Controller
         $apply = new ApplyTournament();
         $apply->user_id = $request['user_id'];
         $apply->turnament_id = $request['tournament_id'];
-        $apply->referee_id = $subadmin->id;
+        $apply->coach_id = $user->coach_id;
         $apply->district = $user->district_name;
         $apply->code = $user->code_id;
         $apply->it_uid = $user->it_uid;
@@ -382,7 +382,7 @@ class ApplyTournamentController extends Controller
         $apply->name = $user->name;
         $apply->email = $user->email;
         $apply->phone = $user->contact_number;
-        $apply->referee = $user->referee_name;
+        $apply->coach = $user->coach_name;
         $apply->category = $turnament['get_category']->title;
         $apply->event = $turnament->event_category;
         $apply->waight_category = $turnament->weight_category;
