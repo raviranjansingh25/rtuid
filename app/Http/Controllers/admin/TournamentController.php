@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\ApplyTournament;
+use App\Services\TournamentEligibility;
 use Illuminate\Support\Str;
 use DataTables;
 use Validator;
@@ -97,6 +98,7 @@ class TournamentController extends Controller
                     $gender->title              = $request['title'];
                     $gender->start_date         = $request['start_date'];
                     $gender->end_date           = $request['end_date'];
+                    TournamentEligibility::assignFlag($gender, $request);
                     $gender->save();
                     
                     if ($gender->end_date >= $currentDate) {
@@ -161,6 +163,7 @@ class TournamentController extends Controller
                                     $data->event_category     = $eve->id;
                                     $data->start_date         = $request['start_date'];
                                     $data->end_date           = $request['end_date'];
+                                    TournamentEligibility::assignFlag($data, $request);
                                     $data->save();
                                 
                             }
@@ -177,6 +180,7 @@ class TournamentController extends Controller
                                 $data->weight_category    = $waight_cat->id;
                                 $data->start_date         = $request['start_date'];
                                 $data->end_date           = $request['end_date'];
+                                TournamentEligibility::assignFlag($data, $request);
                                 $data->save();
                             }
                         }
@@ -255,6 +259,13 @@ class TournamentController extends Controller
 
            
 
+            ->addColumn('title', function ($anydata) {
+                $title = e($anydata->title);
+                if (!empty($anydata->next_year)) {
+                    $title .= ' <span class="badge bg-info">Next Year</span>';
+                }
+                return $title;
+            })
             ->addColumn('action', function ($anydata) {
                 $file_name = "category";
                 $encrypted_id = get_encrypted_value($anydata->id, true);
@@ -263,7 +274,7 @@ class TournamentController extends Controller
                         ';
                 return $action;
             })
-            ->rawColumns(['status', 'action'])
+            ->rawColumns(['status', 'action', 'title'])
             ->addIndexColumn()->make(true);
     }
 
@@ -284,6 +295,13 @@ class TournamentController extends Controller
         })->groupBy('title')->get();
 
         return Datatables::of($anydata)
+            ->addColumn('title', function ($anydata) {
+                $title = e($anydata->title);
+                if (!empty($anydata->next_year)) {
+                    $title .= ' <span class="badge bg-info">Next Year</span>';
+                }
+                return $title;
+            })
             ->addColumn('district_name', function ($anydata) {
                 return isset($anydata['get_district']) ? $anydata['get_district']->title : 'N/A';
             })
@@ -292,7 +310,7 @@ class TournamentController extends Controller
                 $action = '<a href="' . url('/admin/tournament_name/' . $encrypted_id) . '"><i class="mdi mdi-eye text-info" title="View"></i></a>&nbsp;&nbsp;<a href="' . url('/admin/tournament/edit/' . $encrypted_id) . '"><i class="fas fa-edit" title="Edit" data-toggle="tooltip" data-placement="bottom"></i></a>';
                 return $action;
             })
-            ->rawColumns(['status', 'action'])
+            ->rawColumns(['status', 'action', 'title'])
             ->addIndexColumn()->make(true);
     }
 

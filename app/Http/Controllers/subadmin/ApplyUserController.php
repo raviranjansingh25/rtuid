@@ -12,6 +12,7 @@ use App\Models\Tournament;
 use App\Models\WeightCategory;
 use App\Models\Coach;
 use App\Models\Category;
+use App\Services\TournamentEligibility;
 use Carbon\Carbon;
 use Auth;
 use Illuminate\Support\Facades\Input;
@@ -231,16 +232,9 @@ class ApplyUserController extends Controller
 
                 $current_date = Carbon::now()->format('Y-m-d');
             
-                if (!$anydata->weight || !$anydata->gender || !$anydata->category) {
+                if (!TournamentEligibility::hasProfile($anydata)) {
                     return '<span class="badge bg-danger">Incomplete profile</span>';
                 }
-            
-                $waight_category = WeightCategory::where('min', '<=', $anydata->weight)
-                    ->where('max', '>=', $anydata->weight)
-                    ->where('gender', $anydata->gender)
-                    ->where('category', $anydata->category)
-                    ->where('status', 1)
-                    ->first();
             
                 $tournaments = Tournament::where('status', 1)
                     ->where('start_date', '<=', $current_date)

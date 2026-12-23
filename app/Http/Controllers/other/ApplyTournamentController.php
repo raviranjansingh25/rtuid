@@ -10,6 +10,7 @@ use App\Models\Tournament;
 use App\Models\User;
 use Carbon\Carbon;
 use App\Models\WeightCategory;
+use App\Services\TournamentEligibility;
 use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,28 +34,21 @@ class ApplyTournamentController extends Controller
         }
         
         // p($user->weight);
-        if (!$user->weight || !$user->gender || !$user->category) {
+        if (!TournamentEligibility::hasProfile($user)) {
             return response()->json(['error' => 'Incomplete user profile'], 422);
         }
-        
-        $waight_category = WeightCategory::where('min', '<=', $user->weight)
-            ->where('max', '>=', $user->weight)
-            ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('status', 1)
-            ->first();
 
-        if (!$waight_category) {
+        if (!TournamentEligibility::hasAnyWeightMatch($user, $user->weight, 'range')) {
             return response()->json(['error' => 'Weight category not found'], 404);
         }
 
-        $tournaments = Tournament::where('status', 1)
+        $tournamentsQuery = Tournament::where('status', 1)
             ->where('start_date', '<=', $current_date)
             ->where('end_date', '>=', $current_date)
-            ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('weight_category', $waight_category->id)
-            ->get();
+            ->where('gender', $user->gender);
+        $tournaments = TournamentEligibility::labelNextYear(
+            TournamentEligibility::constrain($tournamentsQuery, $user, $user->weight, 'range')->get()
+        );
         
         $saveurl = url('admin/apply-tournament-name_edit_save/' . $id);
         $button = 'Update';
@@ -89,6 +83,11 @@ class ApplyTournamentController extends Controller
             DB::beginTransaction();
             try {
                 $tournaments = Tournament::find($request['tournament_id']);
+                $user = User::find($data->user_id);
+                if (!$tournaments || !$user || !TournamentEligibility::matches($user, $tournaments, $request['actul_waight'], 'range')) {
+                    DB::rollback();
+                    return back()->withInput()->withErrors('Athlete is not eligible for the selected tournament.');
+                }
 
                 
                 $data->actul_waight       = $request['actul_waight'];

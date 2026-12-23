@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Category;
 use Carbon\Carbon;
 use App\Models\WeightCategory;
+use App\Services\TournamentEligibility;
 use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,37 +35,21 @@ class ApplyTournamentController extends Controller
         }
         
         // p($user->weight);
-        if (!$user->weight || !$user->gender || !$user->category) {
+        if (!TournamentEligibility::hasProfile($user)) {
             return response()->json(['error' => 'Incomplete user profile'], 422);
         }
-        
-       $waight_category = WeightCategory::where(function ($query) use ($user) {
-            $query->where('min', '<=', $user->weight)
-                  ->where(function ($subQuery) use ($user) {
-                      $subQuery->where('max', '>=', $user->weight)
-                               ->orWhere('max', 0); // Over category
-                  })
-                  ->orWhere(function ($subQuery) use ($user) {
-                      $subQuery->where('min', 0)
-                               ->where('max', '>=', $user->weight); // Under category
-                  });
-        })
-        ->where('gender', $user->gender)
-        ->where('category', $user->category)
-        ->where('status', 1)
-        ->first();
 
-        if (!$waight_category) {
+        if (!TournamentEligibility::hasAnyWeightMatch($user, $user->weight)) {
             return response()->json(['error' => 'Weight category not found'], 404);
         }
 
-        $tournaments = Tournament::where('status', 1)
+        $tournamentsQuery = Tournament::where('status', 1)
             ->where('start_date', '<=', $current_date)
             ->where('end_date', '>=', $current_date)
-            ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('weight_category', $waight_category->id)
-            ->get();
+            ->where('gender', $user->gender);
+        $tournaments = TournamentEligibility::labelNextYear(
+            TournamentEligibility::constrain($tournamentsQuery, $user, $user->weight)->get()
+        );
         
         $saveurl = url('admin/apply-tournament-name_edit_save/' . $id);
         $button = 'Update';
@@ -189,6 +174,11 @@ class ApplyTournamentController extends Controller
                 // p($tournaments['get_category']);
                 if(!empty($id)){
                     $data          = ApplyTournament::find($decrypted_id);
+                    $user = User::find($data->user_id);
+                    if (!$tournaments || !$user || !TournamentEligibility::matches($user, $tournaments, $request['actul_waight'])) {
+                        DB::rollback();
+                        return back()->withInput()->withErrors('Athlete is not eligible for the selected tournament.');
+                    }
                     $data->actul_waight       = $request['actul_waight'];
                     $data->waight_category        = $tournaments->weight_category;
                     $data->turnament_id = $request['tournament_id'];
@@ -202,6 +192,10 @@ class ApplyTournamentController extends Controller
                     $user = User::find($request['user']);
                     // p($user);
                     $turnament = Tournament::find($request['tournament_id']);
+                    if (!$tournaments || !$user || !TournamentEligibility::matches($user, $tournaments, $request['actul_waight'])) {
+                        DB::rollback();
+                        return back()->withInput()->withErrors('Athlete is not eligible for the selected tournament.');
+                    }
 
                     $apply = new ApplyTournament();
                     $apply->user_id = $request['user'];
@@ -437,51 +431,19 @@ class ApplyTournamentController extends Controller
             return response()->json(['error' => 'User not found'], 404);
         }
         
-        $age = Carbon::now()->year - Carbon::parse($user->dob)->year;
-        // p($user->dob);
-        $category = Category::where('min','<=',$age)->where('max','>=',$age)->where('status',1)->pluck('id')->toArray();
-        
-        // p($user->category);
-        if (!$weight || !$user->gender || !$user->category) {
+        if (!TournamentEligibility::hasProfile($user, $weight)) {
             return response()->json(['error' => 'Incomplete user profile'], 422);
         }
-        
-        // $waight_category = WeightCategory::
-        //     where('min', '<=', $weight)
-        //     ->where('max', '>', $weight)
-        //     ->where('gender', $user->gender)
-        //     ->whereIn('category', $category)
-        //     ->where('status', 1)
-        //     ->pluck('id')->toArray();
-            
-        $waight_category = WeightCategory::where(function ($query) use ($user,$weight) {
-            $query->where('min', '<=', $weight)
-                  ->where(function ($subQuery) use ($weight) {
-                      $subQuery->where('max', '>=', $weight)
-                               ->orWhere('max', 0); // Over category
-                  })
-                  ->orWhere(function ($subQuery) use ($weight) {
-                      $subQuery->where('min', 0)
-                               ->where('max', '>=', $weight); // Under category
-                  });
-        })
-        ->where('gender', $user->gender)
-        ->whereIn('category', $category)
-        ->where('status', 1)
-        ->pluck('id')->toArray();
-        // p($category);
 
-        if (!$waight_category) {
+        if (!TournamentEligibility::hasAnyWeightMatch($user, $weight)) {
             return response()->json(['error' => 'Weight category not found'], 404);
         }
 
-        $tournaments = Tournament::where('status', 1)
-            ->where('gender', $user->gender)
-            ->whereIn('category', $category)
-            ->whereIn('weight_category', $waight_category)
-            ->get();
-
-        // p($tournaments);
+        $tournamentsQuery = Tournament::where('status', 1)
+            ->where('gender', $user->gender);
+        $tournaments = TournamentEligibility::labelNextYear(
+            TournamentEligibility::constrain($tournamentsQuery, $user, $weight)->get()
+        );
 
         return response()->json($tournaments);
     }

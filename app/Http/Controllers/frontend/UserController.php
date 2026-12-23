@@ -16,6 +16,7 @@ use App\Models\Coach;
 use App\Models\Wishlist;
 use App\Models\EmailPage;
 use App\Models\Category;
+use App\Services\TournamentEligibility;
 use App\Models\Timezone;
 use App\Models\CourseReview;
 use App\Models\DoctorReview;
@@ -64,29 +65,18 @@ class UserController extends Controller
         }
         
         // p($user->weight);
-        if (!$weight || !$user->gender || !$user->category) {
+        if (!TournamentEligibility::hasProfile($user, $weight)) {
             return response()->json(['error' => 'Incomplete user profile'], 422);
         }
-        
-        $waight_category = WeightCategory::
-            where('min', '<=', $weight)
-            ->where('max', '>=', $weight)
-            ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('status', 1)
-            ->first();
-        // p($waight_category);
 
-        if (!$waight_category) {
+        if (!TournamentEligibility::hasAnyWeightMatch($user, $weight, 'range')) {
             return response()->json(['error' => 'Weight category not found'], 404);
         }
 
-        $tournaments = Tournament::where('status', 1)
+        $tournamentsQuery = Tournament::where('status', 1)
             ->where('start_date', '<=', $current_date)
             ->where('end_date', '>=', $current_date)
             ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('weight_category', $waight_category->id)
             ->where(function ($q) use ($user) {
                 $q->where('is_district_tournament', 0)
                     ->orWhere(function ($q2) use ($user) {
@@ -95,10 +85,10 @@ class UserController extends Controller
                             ->where('district_apply_open', 1)
                             ->where('athlete_apply_weight_open', 1);
                     });
-            })
-            ->get();
-
-        // p($tournaments);
+            });
+        $tournaments = TournamentEligibility::labelNextYear(
+            TournamentEligibility::constrain($tournamentsQuery, $user, $weight, 'range')->get()
+        );
 
         return response()->json($tournaments);
     }
@@ -1279,17 +1269,18 @@ Please contact your coach.";
         $applied = collect();
 
         if ($user) {
-            $new = Tournament::where('status', 1)
+            $newQuery = Tournament::where('status', 1)
                 ->where('start_date', '<=', $current_date)
                 ->where('end_date', '>=', $current_date)
-                ->where('category', $user->category)
-                ->availableForAthleteApply($user->district)
+                ->availableForAthleteApply($user->district);
+            $new = TournamentEligibility::constrain($newQuery, $user, $user->weight, 'range', !empty($user->weight))
                 ->groupBy('title')
                 ->get()
                 ->map(function ($group) {
                     return $group->first();
                 })
                 ->values();
+            $new = TournamentEligibility::labelNextYear($new);
 
             $appliedIds = ApplyTournament::where('user_id', $user->id)->pluck('turnament_id')->toArray();
             if (!empty($appliedIds)) {
@@ -1330,30 +1321,23 @@ Please contact your coach.";
     public function getAthleteTournaments(Request $request)
     {
         $user = Auth::guard('web')->user();
-        if (!$user || !$user->weight || !$user->gender || !$user->category) {
+        if (!TournamentEligibility::hasProfile($user)) {
             return response()->json(['error' => 'Incomplete user profile'], 422);
         }
 
         $current_date = Carbon::now()->format('Y-m-d');
-        $waight_category = WeightCategory::where('min', '<=', $user->weight)
-            ->where('max', '>=', $user->weight)
-            ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('status', 1)
-            ->first();
-
-        if (!$waight_category) {
+        if (!TournamentEligibility::hasAnyWeightMatch($user, $user->weight, 'range')) {
             return response()->json(['error' => 'Weight category not found'], 404);
         }
 
-        $tournaments = Tournament::where('status', 1)
+        $tournamentsQuery = Tournament::where('status', 1)
             ->whereDate('start_date', '<=', $current_date)
             ->whereDate('end_date', '>=', $current_date)
             ->where('gender', $user->gender)
-            ->where('category', $user->category)
-            ->where('weight_category', $waight_category->id)
-            ->availableForAthleteApply($user->district)
-            ->get();
+            ->availableForAthleteApply($user->district);
+        $tournaments = TournamentEligibility::labelNextYear(
+            TournamentEligibility::constrain($tournamentsQuery, $user, $user->weight, 'range')->get()
+        );
 
         return response()->json($tournaments);
     }
@@ -1381,6 +1365,10 @@ Please contact your coach.";
 
         if (!$user->weight) {
             return response()->json(['status' => 'failed', 'message' => 'Please fill weight first.'], 422);
+        }
+
+        if (!TournamentEligibility::matches($user, $turnament, $user->weight, 'range')) {
+            return response()->json(['status' => 'failed', 'message' => 'You are not eligible for this tournament.'], 422);
         }
 
         $exists = ApplyTournament::where('user_id', $user->id)->where('turnament_id', $request['tournament_id'])->first();

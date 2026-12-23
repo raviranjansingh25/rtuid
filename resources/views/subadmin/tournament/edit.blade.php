@@ -43,6 +43,13 @@
                                         <label class="form-label">End Date <span class="text-danger">*</span></label>
                                         <input type="date" name="end_date" value="{{ old('end_date', $getdata->end_date ?? '') }}" class="form-control">
                                     </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="form-check mt-4">
+                                            <input type="hidden" name="next_year" value="0">
+                                            <input class="form-check-input" type="checkbox" name="next_year" id="next_year" value="1" {{ old('next_year', $getdata->next_year ?? 0) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="next_year">Next Year (age + 1 year)</label>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <label class="form-label mt-2">District Tournament Options</label>

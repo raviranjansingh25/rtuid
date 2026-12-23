@@ -11,6 +11,7 @@ use App\Models\Tournament;
 use App\Models\Category;
 use App\Models\WeightCategory;
 use App\Models\ApplyTournament;
+use App\Services\TournamentEligibility;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use DataTables;
@@ -39,6 +40,7 @@ class TournamentController extends Controller
         $data->district_draw_sheet_open = (int) $request->input('district_draw_sheet_open', 0);
         $data->coach_apply_weight_open = (int) $request->input('coach_apply_weight_open', 0);
         $data->athlete_apply_weight_open = (int) $request->input('athlete_apply_weight_open', 0);
+        TournamentEligibility::assignFlag($data, $request);
     }
 
     public function add(Request $request, $id = null)
@@ -133,6 +135,7 @@ class TournamentController extends Controller
                 $row->district_draw_sheet_open = (int) $request->input('district_draw_sheet_open', 0);
                 $row->coach_apply_weight_open = (int) $request->input('coach_apply_weight_open', 0);
                 $row->athlete_apply_weight_open = (int) $request->input('athlete_apply_weight_open', 0);
+                TournamentEligibility::assignFlag($row, $request);
                 $row->save();
 
                 if ($row->end_date >= $currentDate) {
@@ -253,6 +256,9 @@ class TournamentController extends Controller
                 }
                 if (!empty($anydata->athlete_apply_weight_open)) {
                     $parts[] = '<span class="badge bg-warning text-dark">Athlete Weight ON</span>';
+                }
+                if (!empty($anydata->next_year)) {
+                    $parts[] = '<span class="badge bg-info">Next Year</span>';
                 }
 
                 return $parts ? implode(' ', $parts) : '<span class="badge bg-secondary">All OFF</span>';
