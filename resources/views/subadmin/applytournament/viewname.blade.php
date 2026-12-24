@@ -317,7 +317,7 @@
 
                 // Send to backend via AJAX
                 $.ajax({
-                    url: "{{ route('change.visible.status') }}",
+                    url: "{{ route('subadmin.change.visible.status') }}",
                     type: "POST",
                     data: {
                         ids: ids,
