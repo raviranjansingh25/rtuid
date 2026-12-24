@@ -105,20 +105,13 @@
             <div class="btn-wrapper">
                 <button onclick="downloadPDF()">Download PDF</button>
             </div>
-            @php 
-            $decrypted_id  = get_decrypted_value($event_id, true);
-            $tournament = App\Models\Tournament::find($decrypted_id);
-        $coach= Auth::guard('vender')->user();
-            $all = App\Models\Tournament::where('title',$tournament->title)->where('status',1)->pluck('id')->toArray();
-            $apply = App\Models\ApplyTournament::whereIn('turnament_id',$all)->where('coach_id',$coach->id)->get();
-            @endphp
             <div id="contentToPrint">
-            @foreach($apply as $data)
+            @foreach(($apply ?? []) as $data)
             @php 
-            
-            $user = App\Models\User::find($data->user_id);
+            $user = $data->get_user ?: App\Models\User::find($data->user_id);
             $applytur = App\Models\Tournament::find($data->turnament_id);
             @endphp
+            @continue(empty($user))
             <div class="form-container" >
                 <img src="{{ asset('storage/id_card.jpg') }}" class="form-image" alt="Form Template">
                 <h2 class="field heading">{{ $applytur->title ?? '-' }}</h2>

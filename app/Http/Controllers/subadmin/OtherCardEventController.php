@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Exports\ApplyedEventexport;
+use App\Http\Controllers\subadmin\Concerns\HandlesSubadminPermissions;
 use Maatwebsite\Excel\Facades\Excel;
 use DataTables;
 use Validator;
@@ -18,6 +19,8 @@ use File;
 
 class OtherCardEventController extends Controller
 {
+    use HandlesSubadminPermissions;
+
     public function reg_form_single($id){
         $decrypted_id = get_decrypted_value($id, true);
         $event = ApplyTournament::find($decrypted_id);
@@ -52,18 +55,39 @@ class OtherCardEventController extends Controller
     }
 
     public function all_single_reg_form(Request $request,$id){
-        $data = array(
-            'title' =>"Applied Group Tournament",
-            'event_id' =>$id,
-        );
-        return view('subadmin.card.all_single_reg_form')->with($data);
+        return view('subadmin.card.all_single_reg_form')->with($this->cardDownloadData($id));
     }
 
     public function all_single_card(Request $request,$id){
-        $data = array(
-            'title' =>"Applied Group Tournament",
-            'event_id' =>$id,
+        return view('subadmin.card.all_single_card')->with($this->cardDownloadData($id));
+    }
+
+    private function cardDownloadData($id)
+    {
+        $decrypted_id = get_decrypted_value($id, true);
+        $tournament = Tournament::find($decrypted_id);
+        $apply = collect();
+
+        if ($tournament) {
+            $ids = Tournament::where('title', $tournament->title)->where('status', 1)->pluck('id')->toArray();
+            $query = ApplyTournament::with(['get_waight_cat', 'get_user'])
+                ->whereIn('turnament_id', $ids)
+                ->where('status', '<', 3);
+
+            $subadmin = $this->subadmin();
+            if ($subadmin && !$this->canAccessAllDistricts($subadmin)) {
+                $query->whereHas('get_user', function ($q) use ($subadmin) {
+                    $q->where('district', $subadmin->district);
+                });
+            }
+
+            $apply = $query->get();
+        }
+
+        return array(
+            'title' => 'Applied Group Tournament',
+            'event_id' => $id,
+            'apply' => $apply,
         );
-        return view('subadmin.card.all_single_card')->with($data);
     }
 }
