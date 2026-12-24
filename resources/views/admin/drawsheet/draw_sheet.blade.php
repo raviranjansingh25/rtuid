@@ -476,24 +476,53 @@
 
         .champion-container {
             text-align: center;
-            margin-top: 0;
+            margin: 36px auto 8px;
+            padding-top: 28px;
             position: relative;
             border: none !important;
             box-shadow: none !important;
             background: transparent !important;
-            min-width: 180px !important;
-            width: auto;
-            flex: 0 0 auto;
+            min-width: 0 !important;
+            width: 100%;
+            max-width: 420px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
+        .champion-container .round-title {
+            margin-bottom: 10px;
+        }
         .champion-container .champion {
-            border: none;
+            display: block;
+            width: 100%;
+            max-width: 360px;
+            min-height: 52px;
+            border: 2px dashed #c4b5fd !important;
+            border-radius: 12px;
             box-shadow: none;
-            background: transparent;
-            min-width: 0;
-            padding: 4px 0;
+            background: #faf5ff;
+            color: #5b5675;
+            font-style: italic;
+            font-weight: 600;
+            padding: 14px 16px;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+            cursor: default;
+        }
+        .champion-container .champion:hover {
+            transform: none;
+            background: #f3e8ff;
+        }
+        .sheet-below-bracket {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 8px;
+        }
+        .sheet-below-bracket .round {
+            width: min(420px, 100%);
         }
         .podium-wrap {
             display: flex;
@@ -1045,18 +1074,21 @@
             
             
 
+        </div>
+        </div>
+
+        <div class="sheet-below-bracket">
         <!-- Champion -->
-        <div class="champion-container match" data-match="6" data-sheet="{{ $sheetNo }}" style="background:inherit; box-shadow:inherit;">
+        <div class="champion-container match" data-match="6" data-sheet="{{ $sheetNo }}">
             <div class="champion-arrow"></div>
             <h3 class="round-title">@if(count($allSheets)>=2) Winner @else🏆 Champion @endif</h3>
             <div class="champion empty team" id="champion" data-team="{{ $matches['winner'][0][0]['user_id'] ?? '' }}" 
                 data-group="{{ $matches['winner'][0][0]['group_set'] ?? '' }}" 
-                data-match_group="{{ $matches['winner'][0][0]['match_group'] ?? '' }}" style="height:inherit; max-width:inherit;">{{ $matches['winner'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
-        </div>
+                data-match_group="{{ $matches['winner'][0][0]['match_group'] ?? '' }}">{{ $matches['winner'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
         </div>
         
         @if($loop->last && count($allSheets) >= 2)
-                <div class="round" style="margin-top: 81px;">
+                <div class="round">
                     <h3 class="round-title">Both Winner Finals</h3>
                     <div class="match" data-match="1" data-sheet={{$sheetNo}}>
                         <div class="team {{ empty($allSheets[1]['winner'][0][0]['user_id']) ? 'empty' : '' }} {{$allSheets[1]['winner'][0][0]['status_class']}} success_class" 
@@ -1088,12 +1120,12 @@
                     </div>
                 </div>
                 
-                <div class="champion-container match" data-match="7" data-sheet="1" style="background:inherit; box-shadow:inherit;">
-                    <div class="champion-arrow" style="height: 96px;top: -110px;"></div>
+                <div class="champion-container match" data-match="7" data-sheet="1">
+                    <div class="champion-arrow"></div>
                     <h3 class="round-title">🏆 Champion</h3>
                     <div class="champion empty team" id="champion" data-team="{{ $allSheets[1]['champian'][0][0]['user_id'] ?? '' }}" 
                         data-group="{{ $allSheets[1]['champian'][0][0]['group_set'] ?? '' }}" 
-                        data-match_group="{{ $allSheets[1]['champian'][0][0]['match_group'] ?? '' }}" style="height:inherit; max-width:inherit;">{{ $allSheets[1]['champian'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
+                        data-match_group="{{ $allSheets[1]['champian'][0][0]['match_group'] ?? '' }}">{{ $allSheets[1]['champian'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
                 </div>
         @endif
         </div>
@@ -1271,6 +1303,7 @@ function alignDrawSheet() {
 
         bracket.style.position = "relative";
         bracket.style.alignItems = "flex-start";
+        bracket.style.paddingTop = "0px";
         bracket.querySelectorAll(".match, .quarterfinal_team, .round2_team, .round, .semifinal_team, .champion-container").forEach(function (el) {
             el.style.top = "0px";
             el.style.marginTop = "0px";
@@ -1282,6 +1315,21 @@ function alignDrawSheet() {
         if (window.matchMedia("(max-width: 768px)").matches) {
             bracket.style.alignItems = "stretch";
             return;
+        }
+
+        function keepBracketInsideScroll() {
+            var scroll = bracket.closest(".bracket-scroll");
+            if (!scroll) return;
+            var limit = scroll.getBoundingClientRect().top;
+            var highest = limit;
+            bracket.querySelectorAll(".match, .round-title, .round, .quarterfinal_team, .round2_team, .semifinal_team").forEach(function (el) {
+                var top = el.getBoundingClientRect().top;
+                if (top < highest) highest = top;
+            });
+            var lift = limit - highest;
+            if (lift > 1) {
+                bracket.style.paddingTop = Math.ceil(lift + 8) + "px";
+            }
         }
 
         function centerY(el) {
@@ -1383,11 +1431,7 @@ function alignDrawSheet() {
             addMargin(finalRound, semiMid2 - centerY(finalMatch));
         }
 
-        var championBox = bracket.querySelector(".champion-container .champion");
-        var championCol = bracket.querySelector(".champion-container");
-        if (championCol && championBox && finalMatch) {
-            addMargin(championCol, centerY(finalMatch) - centerY(championBox));
-        }
+        keepBracketInsideScroll();
 
         // Draw exact connectors from match center → next match center
         var root = bracket.getBoundingClientRect();
@@ -1474,9 +1518,6 @@ function alignDrawSheet() {
             connectPair(semiMatches, finalMatch);
         }
 
-        if (finalMatch && championBox) {
-            connectPair([finalMatch], championBox);
-        }
     });
 }
 
