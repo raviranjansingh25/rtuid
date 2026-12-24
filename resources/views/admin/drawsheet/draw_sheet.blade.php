@@ -5,6 +5,10 @@
     <style>
        
 
+        .page-content {
+            padding-bottom: 8px !important;
+        }
+
         .tournament-container {
             backdrop-filter: blur(10px);
             border-radius: 20px;
@@ -41,9 +45,8 @@
 
         .bracket-scroll {
             width: 100%;
-            overflow-x: auto;
-            overflow-y: visible;
-            padding: 4px 8px 18px;
+            overflow: visible;
+            padding: 4px 0 8px;
         }
 
         /* .main-content {
@@ -107,8 +110,8 @@
             align-items: flex-start;
             gap: 56px;
             position: relative;
-            width: max-content;
-            min-width: 100%;
+            width: 100%;
+            min-width: 0;
         }
 
         .round {
@@ -517,8 +520,11 @@
         .sheet-below-bracket {
             width: 100%;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            flex-direction: row;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 24px;
+            flex-wrap: wrap;
             margin-top: 8px;
         }
         .sheet-below-bracket .round {
@@ -527,8 +533,8 @@
         .podium-wrap {
             display: flex;
             justify-content: flex-end;
-            margin: 12px 8px 8px 0;
-            width: 100%;
+            margin: 16px 0 0;
+            width: auto;
         }
         .podium {
             width: 260px;
@@ -706,6 +712,99 @@
         .sheet-xs .dist { font-size: 10px; }
         .sheet-xs strong { font-size: 13px; }
         .sheet-xs .bracket { gap: 64px; }
+
+        .sheet-page.is-fitted .bracket {
+            width: 100%;
+            min-width: 0;
+            gap: var(--fit-gap, 36px);
+        }
+        .sheet-page.is-fitted .round {
+            flex: 1 1 0;
+            min-width: 0;
+            width: auto;
+        }
+        .sheet-page.is-fitted .quarterfinal_team,
+        .sheet-page.is-fitted .round2_team,
+        .sheet-page.is-fitted .semifinal_team,
+        .sheet-page.is-fitted .bracket .match,
+        .sheet-page.is-fitted .bracket .match2 {
+            width: 100%;
+            min-width: 0 !important;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .sheet-page .champion-container,
+        .sheet-page .champion-container.match {
+            width: min(420px, 100%);
+            max-width: 420px;
+            min-width: 0 !important;
+        }
+        .sheet-page .champion-container .champion {
+            width: 100%;
+            max-width: 360px;
+        }
+        .sheet-page.is-fitted .team {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+            min-height: var(--fit-team-min, 36px);
+            line-height: 1.2;
+        }
+        .sheet-page.is-fitted .team strong {
+            font-size: var(--fit-font, 13px) !important;
+        }
+        .sheet-page.is-fitted .dist {
+            font-size: calc(var(--fit-font, 13px) - 2px) !important;
+        }
+        .sheet-page.is-fitted .round-title {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            letter-spacing: 0.4px;
+        }
+        .sheet-page.is-fitted .arrow {
+            right: -16px;
+        }
+        .sheet-page.is-compact {
+            padding: 10px 8px;
+            margin-bottom: 0;
+        }
+        .sheet-page.is-compact .tournament-title {
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+        }
+        .sheet-page.is-compact .match {
+            margin-bottom: 12px;
+        }
+        .sheet-page.is-compact .team {
+            min-height: 26px;
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+        .sheet-page.is-compact .champion-container {
+            margin-top: 8px;
+            padding-top: 16px;
+        }
+        .sheet-page.is-compact .champion-container .champion {
+            min-height: 40px;
+            padding: 8px 12px;
+        }
+        .sheet-page.is-compact .podium-wrap {
+            margin-top: 8px;
+        }
+        .sheet-page.is-compact .podium td {
+            padding: 3px 8px;
+            height: 22px;
+        }
+        @media (max-width: 768px) {
+            .sheet-below-bracket {
+                flex-direction: column;
+                align-items: center;
+            }
+            .podium-wrap {
+                width: 100%;
+                justify-content: center;
+            }
+        }
 
         @page {
             size: A4 landscape;
@@ -1128,7 +1227,6 @@
                         data-match_group="{{ $allSheets[1]['champian'][0][0]['match_group'] ?? '' }}">{{ $allSheets[1]['champian'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
                 </div>
         @endif
-        </div>
 
         @if($loop->last)
             <div class="podium-wrap">
@@ -1152,6 +1250,7 @@
                     </table>
                 </div>
     @endif
+        </div>
     </div>
     
         </div>
@@ -1208,7 +1307,8 @@
     window.addEventListener('resize', scaleOverlay);
 
    async function downloadPDF() {
-    if (typeof alignDrawSheet === "function") alignDrawSheet();
+    if (typeof refreshDrawSheet === "function") refreshDrawSheet();
+    else if (typeof alignDrawSheet === "function") alignDrawSheet();
     const { jsPDF } = window.jspdf;
     const sheets = document.querySelectorAll("#contentToPrint .sheet-page");
 
@@ -1288,6 +1388,60 @@
 
 </script>
 <script>
+function fitDrawSheet() {
+    var mobile = window.matchMedia("(max-width: 768px)").matches;
+    document.querySelectorAll(".sheet-page").forEach(function (sheet) {
+        sheet.classList.remove("is-fitted", "is-compact");
+        sheet.style.removeProperty("--fit-gap");
+        sheet.style.removeProperty("--fit-font");
+        sheet.style.removeProperty("--fit-team-min");
+        if (mobile) return;
+
+        var scroll = sheet.querySelector(".bracket-scroll");
+        var bracket = sheet.querySelector(".bracket");
+        if (!scroll || !bracket) return;
+
+        var cols = Array.from(bracket.children).filter(function (el) {
+            return el.classList.contains("round");
+        }).length;
+        if (!cols) return;
+
+        var available = scroll.clientWidth || sheet.clientWidth;
+        var gap = cols >= 5 ? 28 : cols >= 4 ? 34 : 44;
+        var matchW = (available - gap * Math.max(cols - 1, 0)) / cols;
+        if (matchW < 150) {
+            gap = 22;
+            matchW = (available - gap * Math.max(cols - 1, 0)) / cols;
+        }
+        var font = matchW >= 240 ? 15 : matchW >= 190 ? 13 : matchW >= 150 ? 12 : 11;
+        var teamMin = matchW >= 200 ? 38 : 30;
+        sheet.classList.add("is-fitted");
+        sheet.style.setProperty("--fit-gap", gap + "px");
+        sheet.style.setProperty("--fit-font", font + "px");
+        sheet.style.setProperty("--fit-team-min", teamMin + "px");
+    });
+}
+
+function compactDrawSheetIfNeeded() {
+    if (window.matchMedia("(max-width: 768px)").matches) return;
+    var sheets = document.querySelectorAll(".sheet-page");
+    if (!sheets.length) return;
+    var last = sheets[sheets.length - 1];
+    var bottom = last.getBoundingClientRect().bottom;
+    if (bottom > window.innerHeight - 4) {
+        sheets.forEach(function (sheet) {
+            sheet.classList.add("is-compact");
+        });
+    }
+}
+
+function refreshDrawSheet() {
+    fitDrawSheet();
+    alignDrawSheet();
+    compactDrawSheetIfNeeded();
+    alignDrawSheet();
+}
+
 function alignDrawSheet() {
     document.querySelectorAll(".sheet-page .bracket").forEach(function (bracket) {
         var groups = Array.from(bracket.querySelectorAll(".quarterfinal_team_semi"));
@@ -1526,10 +1680,10 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".arrow span").forEach(span => {
         span.textContent = counter++;
     });
-    alignDrawSheet();
+    refreshDrawSheet();
 });
-window.addEventListener("load", alignDrawSheet);
-window.addEventListener("resize", alignDrawSheet);
+window.addEventListener("load", refreshDrawSheet);
+window.addEventListener("resize", refreshDrawSheet);
 </script>
     <script>
         $(document).ready(function () {
