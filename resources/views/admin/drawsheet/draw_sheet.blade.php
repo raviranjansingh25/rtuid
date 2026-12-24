@@ -1016,26 +1016,36 @@
             @if(!empty($matches['quarterfinalMatches']))
                 <!--<div class="round" style="margin-top: 192px;">-->
                     @php
-                        // Bye structure (e.g. 6 players): 2 QF → 2 SF blanks → one arrow each
-                        // Full bracket (8 players): 4 QF → 2 SF → pair arrows into each SF
-                        $sfCount = count($matches['semifinalMatches'] ?? []);
-                        $qfChunk = ($sfCount > 0 && count($matches['quarterfinalMatches']) === $sfCount) ? 1 : 2;
-                        $groupedMatches = array_chunk($matches['quarterfinalMatches'], $qfChunk);
+                        // Attach QF winners only to semifinal matches that still have Upcoming blanks.
+                        $groupedMatches = groupFeedersByBlanks(
+                            $matches['quarterfinalMatches'],
+                            $matches['semifinalMatches'] ?? []
+                        );
+                        if (empty($groupedMatches)) {
+                            $sfCount = count($matches['semifinalMatches'] ?? []);
+                            $qfChunk = ($sfCount > 0 && count($matches['quarterfinalMatches']) === $sfCount) ? 1 : 2;
+                            $groupedMatches = [];
+                            foreach (array_chunk($matches['quarterfinalMatches'], $qfChunk) as $i => $g) {
+                                $groupedMatches[] = ['target_index' => $i, 'matches' => $g];
+                            }
+                        }
                     @endphp
                     <div class="round">
                     <h3 class="round-title">Quarterfinals</h3>
                     
                     @foreach($groupedMatches as $qkey=>$group)
-                        @php 
-                        if(count($group) === 1){
+                        @php
+                        $feederMatches = $group['matches'] ?? $group;
+                        $feedTarget = $group['target_index'] ?? '';
+                        if(count($feederMatches) === 1){
                             $quarterfinal_single = 'quarterfinal_single';
                         }else{
                             $quarterfinal_single = '';
                         }
                         @endphp
-                        <div class="quarterfinal_team quarterfinal_team_semi {{$quarterfinal_single}}">
+                        <div class="quarterfinal_team quarterfinal_team_semi {{$quarterfinal_single}}" data-feed-target="{{ $feedTarget }}">
                            
-                            @foreach($group as $qucount=>$match)
+                            @foreach($feederMatches as $qucount=>$match)
                             
                                 
                                 <div class="match match_data" data-match="3" data-sheet={{$sheetNo}}>
@@ -1627,12 +1637,32 @@ function alignDrawSheet() {
         // Never shift the Round 2 column here — that pulls it off the quarterfinal joins.
         snapGroupsToTargets(round1Groups, round2Matches);
 
-        if (semiRound && semiMatches.length && groups.length) {
-            var qfMids = groups.map(groupMid);
-            alignCenter(semiRound, qfMids[0] + (centerY(semiRound) - centerY(semiMatches[0])));
-            alignCenter(semiMatches[0], qfMids[0]);
-            alignTargetsToSources(qfMids, semiMatches);
+        function alignQuarterfinalsToSemis() {
+            if (!semiRound || !semiMatches.length || !groups.length) return;
+            if (coversAllTargets(groups, semiMatches)) {
+                var ordered = groups.map(function (group, i) {
+                    var idx = feedTargetIndex(group, i);
+                    return { idx: idx, mid: groupMid(group) };
+                }).sort(function (a, b) { return a.idx - b.idx; });
+                var first = ordered[0];
+                if (first && semiMatches[first.idx]) {
+                    alignCenter(semiRound, first.mid + (centerY(semiRound) - centerY(semiMatches[first.idx])));
+                    alignCenter(semiMatches[first.idx], first.mid);
+                }
+                ordered.forEach(function (item) {
+                    if (semiMatches[item.idx]) alignCenter(semiMatches[item.idx], item.mid);
+                });
+                return;
+            }
+            // Partial bye: keep filled semifinals in place and park each QF beside the Upcoming match it feeds.
+            snapGroupsToTargets(groups, semiMatches);
+            if (round2Groups.length && qfMatches.length) {
+                snapGroupsToTargets(round2Groups, qfMatches);
+            }
+            snapGroupsToTargets(round1Groups, round2Matches);
         }
+
+        alignQuarterfinalsToSemis();
 
         if (finalRound && finalMatch && semiMatches.length) {
             var semiMid = semiMatches.reduce(function (sum, match) {
@@ -1643,9 +1673,7 @@ function alignDrawSheet() {
         }
 
         // Second pass after layout settles
-        if (semiRound && semiMatches.length && groups.length) {
-            alignTargetsToSources(groups.map(groupMid), semiMatches);
-        }
+        alignQuarterfinalsToSemis();
         if (finalRound && finalMatch && semiMatches.length) {
             var semiMid2 = semiMatches.reduce(function (sum, match) {
                 return sum + centerY(match);
@@ -1724,10 +1752,14 @@ function alignDrawSheet() {
             });
         }
 
-        // QF → SF (1→1 when bye blanks, or paired into SF)
+        // QF → SF only where the next match still has an Upcoming blank
         if (groups.length && semiMatches.length) {
             groups.forEach(function (group, i) {
-                connectPair(groupMatches(group), semiMatches[i] || null);
+                var raw = group.getAttribute("data-feed-target");
+                if (raw === null || raw === "") return;
+                var idx = parseInt(raw, 10);
+                if (isNaN(idx)) return;
+                connectPair(groupMatches(group), semiMatches[idx] || null);
             });
         }
 
