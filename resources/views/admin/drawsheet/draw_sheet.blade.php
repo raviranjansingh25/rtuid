@@ -6,12 +6,11 @@
        
 
         .tournament-container {
-           
             backdrop-filter: blur(10px);
             border-radius: 20px;
-            /*box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);*/
-            /*padding: 30px;*/
-            min-width: 1400px;
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
             margin: 0 auto;
         }
 
@@ -19,11 +18,32 @@
             text-align: left;
             font-size: 1.5rem;
             font-weight: 700;
-            /*background: linear-gradient(45deg, #667eea, #764ba2);*/
-            /*-webkit-background-clip: text;*/
-            /*-webkit-text-fill-color: transparent;*/
-            margin-bottom: 40px;
+            margin-bottom: 12px;
+            line-height: 1.3;
+            max-width: 100%;
+            overflow-wrap: anywhere;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tournament-title img {
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .draw-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0 0 16px;
+        }
+
+        .bracket-scroll {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: visible;
+            padding: 4px 8px 18px;
         }
 
         /* .main-content {
@@ -84,10 +104,11 @@
 
         .bracket {
             display: flex;
-            /* justify-content: space-around; */
-            align-items: center;
-            gap: 80px;
+            align-items: flex-start;
+            gap: 56px;
             position: relative;
+            width: max-content;
+            min-width: 100%;
         }
 
         .round {
@@ -95,6 +116,7 @@
             flex-direction: column;
             align-items: center;
             position: relative;
+            flex: 0 0 auto;
         }
 
         .round-title {
@@ -115,7 +137,8 @@
             /* border: 2px solid transparent; */
             min-width: 200px;
             position: relative;
-            /* overflow: hidden; */
+            display: flex;
+            flex-direction: column;
         }
         
         .match2 {
@@ -127,7 +150,8 @@
             /* border: 2px solid transparent; */
             min-width: 200px;
             position: relative;
-            /* overflow: hidden; */
+            display: flex;
+            flex-direction: column;
         }
         
         .match2:hover {
@@ -149,8 +173,11 @@
             transition: all 0.2s ease;
             position: relative;
             background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%);
-            height: 35px;
-            max-width: 200px; /* अपनी container width के हिसाब से set करें */
+            width: 100%;
+            min-height: 44px;
+            height: auto;
+            max-width: none;
+            box-sizing: border-box;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -345,12 +372,10 @@
             transition: all 0.3s ease;
             box-shadow: 0 5px 15px rgba(238, 90, 36, 0.3);
         }
-        .reset-btn_div {
-    position: absolute;
-    top: 118px;
-    right: 41px;
-    z-index: 999;
-}
+        .reset-btn_div,
+        .draw-toolbar {
+            position: static;
+        }
 
         .reset-btn:hover {
             transform: translateY(-2px);
@@ -378,17 +403,7 @@
         /* Responsive Design */
         @media (max-width: 1200px) {
             .tournament-container {
-                min-width: auto;
-            }
-
-            .main-content {
-                flex-direction: column;
-            }
-
-            .team-pool {
-                flex: none;
-                width: 100%;
-                margin-bottom: 20px;
+                min-width: 0;
             }
 
             .bracket {
@@ -398,16 +413,51 @@
 
         @media (max-width: 768px) {
             .tournament-container {
-                padding: 20px;
+                padding: 12px 0;
             }
 
             .bracket {
                 flex-direction: column;
-                gap: 30px;
+                align-items: stretch;
+                gap: 28px;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .bracket .round,
+            .bracket .champion-container {
+                width: 100%;
+                align-items: stretch;
+                margin-top: 0 !important;
+            }
+
+            .bracket .quarterfinal_team,
+            .bracket .round2_team,
+            .bracket .semifinal_team {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .bracket .match,
+            .bracket .match2,
+            .bracket .champion-container {
+                min-width: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box;
+                margin-top: 0 !important;
+            }
+
+            .bracket-scroll {
+                overflow-x: visible;
+            }
+
+            .js-bracket-line {
+                display: none !important;
             }
 
             .tournament-title {
-                font-size: 2rem;
+                font-size: 1.25rem;
             }
 
             .lists-section {
@@ -426,13 +476,17 @@
 
         .champion-container {
             text-align: center;
-            margin-top: 16px;
+            margin-top: 0;
             position: relative;
             border: none !important;
             box-shadow: none !important;
             background: transparent !important;
-            min-width: 0 !important;
+            min-width: 180px !important;
             width: auto;
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
         .champion-container .champion {
             border: none;
@@ -444,7 +498,8 @@
         .podium-wrap {
             display: flex;
             justify-content: flex-end;
-            margin: 8px 24px 0 0;
+            margin: 12px 8px 8px 0;
+            width: 100%;
         }
         .podium {
             width: 260px;
@@ -628,7 +683,8 @@
             margin: 8mm;
         }
         @media print {
-            .reset-btn_div { display: none !important; }
+            .reset-btn_div, .draw-toolbar { display: none !important; }
+            .bracket-scroll { overflow: visible !important; }
             .main-content, .page-content, .container-fluid, .tournament-container {
                 min-width: 0 !important;
                 width: 100% !important;
@@ -644,9 +700,8 @@
     <div class="page-content">
         
         <div class="container-fluid">
-        <div class="reset-btn_div">
+        <div class="reset-btn_div draw-toolbar">
             <button class="reset-btn" onclick="resetBracketWithOtp()">Reset Bracket</button>
-            <!--<button class="reset-btn" onclick="resetBracket()">Reset Bracket</button>-->
             <button class="reset-btn" onclick="downloadPDF()">Download PDF</button>
          </div>
     <div class="tournament-container" id="contentToPrint">
@@ -686,6 +741,7 @@
                 <h2 class="text-center">Sheet {{ $sheetNo }}</h2>
 
     <div class="bracket-container">
+        <div class="bracket-scroll">
         <div class="bracket">
 
             <!-- Round 2 -->
@@ -989,20 +1045,17 @@
             
             
 
-        </div>
-
         <!-- Champion -->
-        
-        <div class="champion-container match" data-match="6" data-sheet={{$sheetNo}} class="champion-container" style="background:inherit; box-shadow:inherit;">
+        <div class="champion-container match" data-match="6" data-sheet="{{ $sheetNo }}" style="background:inherit; box-shadow:inherit;">
             <div class="champion-arrow"></div>
             <h3 class="round-title">@if(count($allSheets)>=2) Winner @else🏆 Champion @endif</h3>
             <div class="champion empty team" id="champion" data-team="{{ $matches['winner'][0][0]['user_id'] ?? '' }}" 
                 data-group="{{ $matches['winner'][0][0]['group_set'] ?? '' }}" 
                 data-match_group="{{ $matches['winner'][0][0]['match_group'] ?? '' }}" style="height:inherit; max-width:inherit;">{{ $matches['winner'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
         </div>
+        </div>
         
-        @if($loop->last)
-            @if(count($allSheets) >= 2)
+        @if($loop->last && count($allSheets) >= 2)
                 <div class="round" style="margin-top: 81px;">
                     <h3 class="round-title">Both Winner Finals</h3>
                     <div class="match" data-match="1" data-sheet={{$sheetNo}}>
@@ -1035,15 +1088,17 @@
                     </div>
                 </div>
                 
-                <div class="champion-container match" data-match="7" data-sheet="1" class="champion-container" style="background:inherit; box-shadow:inherit;">
+                <div class="champion-container match" data-match="7" data-sheet="1" style="background:inherit; box-shadow:inherit;">
                     <div class="champion-arrow" style="height: 96px;top: -110px;"></div>
                     <h3 class="round-title">🏆 Champion</h3>
                     <div class="champion empty team" id="champion" data-team="{{ $allSheets[1]['champian'][0][0]['user_id'] ?? '' }}" 
                         data-group="{{ $allSheets[1]['champian'][0][0]['group_set'] ?? '' }}" 
                         data-match_group="{{ $allSheets[1]['champian'][0][0]['match_group'] ?? '' }}" style="height:inherit; max-width:inherit;">{{ $allSheets[1]['champian'][0][0]['user_name'] ?? 'Drag champion here' }} </div>
                 </div>
-            @endif
-                
+        @endif
+        </div>
+
+        @if($loop->last)
             <div class="podium-wrap">
                     @php
                         $medals = [
@@ -1131,12 +1186,32 @@
     const maxW = pageW - margin * 2;
     const maxH = pageH - margin * 2;
     let pdf = null;
+    const restore = [];
+
+    sheets.forEach(function (sheet) {
+        const scroll = sheet.querySelector(".bracket-scroll");
+        restore.push({
+            sheet: sheet,
+            sheetWidth: sheet.style.width,
+            scroll: scroll,
+            scrollOverflow: scroll ? scroll.style.overflow : "",
+            scrollWidth: scroll ? scroll.style.width : ""
+        });
+        if (scroll) {
+            scroll.style.overflow = "visible";
+            scroll.style.width = scroll.scrollWidth + "px";
+        }
+        sheet.style.width = Math.max(sheet.scrollWidth, sheet.offsetWidth) + "px";
+    });
+
+    try {
 
     for (let i = 0; i < sheets.length; i++) {
         const canvas = await html2canvas(sheets[i], {
             scale: 2,
             backgroundColor: "#ffffff",
-            useCORS: true
+            useCORS: true,
+            windowWidth: sheets[i].scrollWidth
         });
 
         const ratio = maxW / canvas.width;
@@ -1166,6 +1241,15 @@
     if (pdf) {
         pdf.save("tournament_bracket.pdf");
     }
+    } finally {
+        restore.forEach(function (item) {
+            item.sheet.style.width = item.sheetWidth;
+            if (item.scroll) {
+                item.scroll.style.overflow = item.scrollOverflow;
+                item.scroll.style.width = item.scrollWidth;
+            }
+        });
+    }
 }
 
 
@@ -1187,13 +1271,18 @@ function alignDrawSheet() {
 
         bracket.style.position = "relative";
         bracket.style.alignItems = "flex-start";
-        bracket.querySelectorAll(".match, .quarterfinal_team, .round2_team, .round, .semifinal_team").forEach(function (el) {
+        bracket.querySelectorAll(".match, .quarterfinal_team, .round2_team, .round, .semifinal_team, .champion-container").forEach(function (el) {
             el.style.top = "0px";
             el.style.marginTop = "0px";
         });
         bracket.querySelectorAll(".js-bracket-line").forEach(function (el) {
             el.remove();
         });
+
+        if (window.matchMedia("(max-width: 768px)").matches) {
+            bracket.style.alignItems = "stretch";
+            return;
+        }
 
         function centerY(el) {
             var rect = el.getBoundingClientRect();
@@ -1294,6 +1383,12 @@ function alignDrawSheet() {
             addMargin(finalRound, semiMid2 - centerY(finalMatch));
         }
 
+        var championBox = bracket.querySelector(".champion-container .champion");
+        var championCol = bracket.querySelector(".champion-container");
+        if (championCol && championBox && finalMatch) {
+            addMargin(championCol, centerY(finalMatch) - centerY(championBox));
+        }
+
         // Draw exact connectors from match center → next match center
         var root = bracket.getBoundingClientRect();
 
@@ -1377,6 +1472,10 @@ function alignDrawSheet() {
         // SF → Final
         if (semiMatches.length && finalMatch) {
             connectPair(semiMatches, finalMatch);
+        }
+
+        if (finalMatch && championBox) {
+            connectPair([finalMatch], championBox);
         }
     });
 }
