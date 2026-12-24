@@ -472,6 +472,9 @@
         .round2_team,
         .semifinal_team {
             position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
         }
 
         /* arrow css */
@@ -762,7 +765,13 @@
             letter-spacing: 0.4px;
         }
         .sheet-page.is-fitted .arrow {
-            right: -16px;
+            right: -30px;
+            background: transparent;
+            padding: 0 2px;
+        }
+        .sheet-page.is-fitted .arrow span {
+            background: #fff;
+            padding: 0 3px;
         }
         .sheet-page.is-compact {
             padding: 10px 8px;
@@ -1407,10 +1416,10 @@ function fitDrawSheet() {
         if (!cols) return;
 
         var available = scroll.clientWidth || sheet.clientWidth;
-        var gap = cols >= 5 ? 28 : cols >= 4 ? 34 : 44;
+        var gap = 56;
         var matchW = (available - gap * Math.max(cols - 1, 0)) / cols;
         if (matchW < 150) {
-            gap = 22;
+            gap = 44;
             matchW = (available - gap * Math.max(cols - 1, 0)) / cols;
         }
         var font = matchW >= 240 ? 15 : matchW >= 190 ? 13 : matchW >= 150 ? 12 : 11;
@@ -1438,8 +1447,9 @@ function compactDrawSheetIfNeeded() {
 function refreshDrawSheet() {
     fitDrawSheet();
     alignDrawSheet();
-    compactDrawSheetIfNeeded();
-    alignDrawSheet();
+    window.requestAnimationFrame(function () {
+        alignDrawSheet();
+    });
 }
 
 function alignDrawSheet() {
@@ -1510,10 +1520,28 @@ function alignDrawSheet() {
             el.style.marginTop = ((parseFloat(el.style.marginTop) || 0) + delta) + "px";
         }
 
+        function alignCenter(el, targetY) {
+            if (!el) return;
+            for (var i = 0; i < 4; i++) {
+                var delta = targetY - centerY(el);
+                if (Math.abs(delta) < 0.5) return;
+                addMargin(el, delta);
+            }
+        }
+
+        function alignGroupCenter(group, targetY) {
+            if (!group) return;
+            for (var i = 0; i < 4; i++) {
+                var delta = targetY - groupMid(group);
+                if (Math.abs(delta) < 0.5) return;
+                addMargin(group, delta);
+            }
+        }
+
         function alignTargetsToSources(sourceMids, targets) {
             var count = Math.min(sourceMids.length, targets.length);
             for (var i = 0; i < count; i++) {
-                addMargin(targets[i], sourceMids[i] - centerY(targets[i]));
+                alignCenter(targets[i], sourceMids[i]);
             }
         }
 
@@ -1546,24 +1574,63 @@ function alignDrawSheet() {
             var mids = sourceGroups.map(groupMid);
             if (pairedTargets[0]) {
                 var targetColumn = pairedTargets[0].closest(".round");
-                if (targetColumn) addMargin(targetColumn, mids[0] - centerY(pairedTargets[0]));
+                if (targetColumn) alignCenter(targetColumn, mids[0] + (centerY(targetColumn) - centerY(pairedTargets[0])));
+                alignCenter(pairedTargets[0], mids[0]);
             }
             for (var n = 0; n < sourceGroups.length; n++) {
                 var target = pairedTargets[n];
                 if (!target) continue;
-                addMargin(target, groupMid(sourceGroups[n]) - centerY(target));
+                alignCenter(target, groupMid(sourceGroups[n]));
+            }
+        }
+
+        function coversAllTargets(sourceGroups, targetMatches) {
+            if (!sourceGroups.length || !targetMatches.length) return false;
+            var covered = {};
+            for (var i = 0; i < sourceGroups.length; i++) {
+                var idx = feedTargetIndex(sourceGroups[i], i);
+                if (idx < 0 || idx >= targetMatches.length || covered[idx]) return false;
+                covered[idx] = true;
+            }
+            for (var n = 0; n < targetMatches.length; n++) {
+                if (!covered[n]) return false;
+            }
+            return true;
+        }
+
+        function snapGroupsToTargets(sourceGroups, targetMatches) {
+            if (!sourceGroups.length || !targetMatches.length) return;
+            sourceGroups.forEach(function (group, i) {
+                var target = targetMatches[feedTargetIndex(group, i)] || null;
+                if (!target) return;
+                alignGroupCenter(group, centerY(target));
+            });
+            for (var s = 1; s < sourceGroups.length; s++) {
+                var prev = sourceGroups[s - 1].getBoundingClientRect();
+                var cur = sourceGroups[s].getBoundingClientRect();
+                if (cur.top < prev.bottom + 18) {
+                    addMargin(sourceGroups[s], (prev.bottom + 18) - cur.top);
+                }
             }
         }
 
         var qfMatches = Array.from(bracket.querySelectorAll(".quarterfinal_team_semi > .match"));
         var round2Matches = Array.from(bracket.querySelectorAll(".quarterfinal_team_round2 > .match"));
-        // Round 2 groups → QF matches with Upcoming (via data-feed-target)
-        alignColumn(round2Groups, qfMatches);
-        alignColumn(round1Groups, round2Matches);
+        // Full feed: later matches sit on feeder centers. Bye/partial feed: feeder sits on its target.
+        if (round2Groups.length && qfMatches.length) {
+            if (coversAllTargets(round2Groups, qfMatches)) {
+                alignColumn(round2Groups, qfMatches);
+            } else {
+                snapGroupsToTargets(round2Groups, qfMatches);
+            }
+        }
+        // Never shift the Round 2 column here — that pulls it off the quarterfinal joins.
+        snapGroupsToTargets(round1Groups, round2Matches);
 
         if (semiRound && semiMatches.length && groups.length) {
             var qfMids = groups.map(groupMid);
-            addMargin(semiRound, qfMids[0] - centerY(semiMatches[0]));
+            alignCenter(semiRound, qfMids[0] + (centerY(semiRound) - centerY(semiMatches[0])));
+            alignCenter(semiMatches[0], qfMids[0]);
             alignTargetsToSources(qfMids, semiMatches);
         }
 
@@ -1571,7 +1638,8 @@ function alignDrawSheet() {
             var semiMid = semiMatches.reduce(function (sum, match) {
                 return sum + centerY(match);
             }, 0) / semiMatches.length;
-            addMargin(finalRound, semiMid - centerY(finalMatch));
+            alignCenter(finalRound, semiMid + (centerY(finalRound) - centerY(finalMatch)));
+            alignCenter(finalMatch, semiMid);
         }
 
         // Second pass after layout settles
@@ -1582,7 +1650,7 @@ function alignDrawSheet() {
             var semiMid2 = semiMatches.reduce(function (sum, match) {
                 return sum + centerY(match);
             }, 0) / semiMatches.length;
-            addMargin(finalRound, semiMid2 - centerY(finalMatch));
+            alignCenter(finalMatch, semiMid2);
         }
 
         keepBracketInsideScroll();
@@ -1626,24 +1694,20 @@ function alignDrawSheet() {
         function connectPair(sources, target) {
             if (!target || !sources.length) return;
             var t = pointLeft(target);
-            if (sources.length === 1) {
-                var s = pointRight(sources[0]);
-                var midX = (s.x + t.x) / 2;
-                addLine(s.x, s.y, midX, s.y);
-                if (Math.abs(s.y - t.y) > 0.5) addLine(midX, s.y, midX, t.y);
-                addLine(midX, t.y, t.x, t.y);
-                return;
-            }
             var pts = sources.map(pointRight);
-            var joinX = Math.min.apply(null, pts.map(function (p) { return p.x; })) + 28;
-            var midY = t.y;
+            var rightMost = Math.max.apply(null, pts.map(function (p) { return p.x; }));
+            var gap = t.x - rightMost;
+            var joinX = rightMost + Math.max(10, gap / 2);
+            if (joinX > t.x - 8) joinX = rightMost + Math.max(8, gap / 2);
             pts.forEach(function (p) {
-                addLine(p.x, p.y, joinX, p.y);
+                addLine(p.x - 1, p.y, joinX, p.y);
             });
-            var minY = Math.min.apply(null, pts.map(function (p) { return p.y; }));
-            var maxY = Math.max.apply(null, pts.map(function (p) { return p.y; }));
-            addLine(joinX, minY, joinX, maxY);
-            addLine(joinX, midY, t.x, midY);
+            var ys = pts.map(function (p) { return p.y; });
+            ys.push(t.y);
+            var minY = Math.min.apply(null, ys);
+            var maxY = Math.max.apply(null, ys);
+            if (maxY - minY > 0.5) addLine(joinX, minY, joinX, maxY);
+            addLine(joinX, t.y, t.x + 1, t.y);
         }
 
         // Early rounds → next matches (attach to Upcoming targets, not filled ones)
@@ -1684,6 +1748,11 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 window.addEventListener("load", refreshDrawSheet);
 window.addEventListener("resize", refreshDrawSheet);
+if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+        refreshDrawSheet();
+    });
+}
 </script>
     <script>
         $(document).ready(function () {
